@@ -4,6 +4,7 @@ import React from 'react';
 import { FaBook, FaPlus, FaEye, FaClock, FaCheckCircle, FaTimesCircle, FaEdit, FaNewspaper, FaFileAlt } from 'react-icons/fa';
 import { useTranslation } from '@/i18n';
 import { toHijriDate } from '@/utils/dateUtils';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 
 export default function TeacherPublications({ publications, auth }) {
     const { t, language } = useTranslation();
@@ -183,7 +184,7 @@ export default function TeacherPublications({ publications, auth }) {
                                             ? 'bg-[#A3C042] text-white'
                                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                         } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 ))}
                             </div>

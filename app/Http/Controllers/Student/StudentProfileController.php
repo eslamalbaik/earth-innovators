@@ -133,7 +133,33 @@ class StudentProfileController extends Controller
             'school' => $schoolData,
             'availableSchools' => $availableSchools,
             'tags' => $tags,
+            'academicGrades' => config('academic.grades', []),
         ]));
+    }
+
+    public function updateAcademicInfo(Request $request)
+    {
+        $user = Auth::user();
+
+        // Check if user is a student
+        if (!$user || !$user->isStudent()) {
+            return redirect()->back()->with('error', __('messages.msg_099'));
+        }
+
+        $request->validate([
+            'grade' => 'nullable|string|in:' . implode(',', config('academic.grades', [])),
+            'section' => 'nullable|string|max:50',
+        ], [
+            'grade.in' => 'الصف الدراسي غير صالح.',
+            'section.max' => 'الشعبة يجب ألا تتجاوز 50 حرفاً.',
+        ]);
+
+        $user->update([
+            'grade' => $request->grade ?: null,
+            'section' => $request->section ?: null,
+        ]);
+
+        return redirect()->back()->with('success', 'تم تحديث الصف والشعبة بنجاح.');
     }
 
     private function getBadgeColor($badgeName): string

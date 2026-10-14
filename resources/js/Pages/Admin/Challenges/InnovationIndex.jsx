@@ -5,6 +5,8 @@ import { FaPlus, FaSearch, FaTrophy } from 'react-icons/fa';
 import InnovationChallengeCard from '@/Components/Challenges/InnovationChallengeCard';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function AdminInnovationChallengesIndex({ challenges, stats, filters }) {
     const { confirm } = useConfirmDialog();
@@ -177,7 +179,7 @@ export default function AdminInnovationChallengesIndex({ challenges, stats, filt
                                             ? 'bg-[#A3C042] text-white shadow-sm'
                                             : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-300'
                                             } ${!link.url ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 ))}
                             </div>

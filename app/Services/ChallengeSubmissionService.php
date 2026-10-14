@@ -161,6 +161,22 @@ class ChallengeSubmissionService extends BaseService
                 $data['answer'] = null;
             }
 
+            // توليد تقييم ذكي أولي ومؤشر نمو استباقي للمعلم والطالب
+            if (!isset($data['ai_initial_evaluation'])) {
+                try {
+                    $inclusiveService = app(\App\Services\AIEngine\InclusiveChallengeService::class);
+                    $dummySubmission = new ChallengeSubmission($data);
+                    $dummySubmission->id = 0;
+                    $aiEval = $inclusiveService->evaluateSubmission($dummySubmission);
+                    $data['ai_initial_evaluation'] = $aiEval;
+                    if (!isset($data['growth_score']) && isset($aiEval['growth_score'])) {
+                        $data['growth_score'] = $aiEval['growth_score'];
+                    }
+                } catch (\Throwable $evalEx) {
+                    // Graceful fallback
+                }
+            }
+
             $data['submitted_at'] = now();
             $data['status'] = 'submitted';
 

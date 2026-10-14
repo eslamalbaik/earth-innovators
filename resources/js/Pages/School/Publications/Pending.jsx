@@ -4,6 +4,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { FaArrowLeft, FaArrowRight, FaBook, FaCalendar, FaCheck, FaTimes, FaUser } from 'react-icons/fa';
 import { useState } from 'react';
 import { getPublicationImageUrl } from '@/utils/imageUtils';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 import { toHijriDate } from '@/utils/dateUtils';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 
@@ -184,7 +185,7 @@ export default function SchoolPublicationsPending({ auth, publications }) {
                                         className={`rounded-lg px-4 py-2 text-sm ${
                                             link.active ? 'bg-[#A3C042] text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                         } ${!link.url ? 'cursor-not-allowed opacity-50' : ''}`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 ))}
                             </div>

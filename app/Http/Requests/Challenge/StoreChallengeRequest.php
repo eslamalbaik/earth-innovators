@@ -42,6 +42,19 @@ class StoreChallengeRequest extends FormRequest
             'points_reward' => 'nullable|integer|min:0',
             'max_participants' => 'nullable|integer|min:1',
             'is_ai_generated' => 'nullable|boolean',
+            'target_audiences' => 'nullable|array',
+            'target_audiences.*' => 'string',
+            'participation_modes' => 'nullable|array',
+            'participation_modes.*' => 'string',
+            'submission_modalities' => 'nullable|array',
+            'submission_modalities.*' => 'string',
+            'accessibility_requirements' => 'nullable|array',
+            'accessibility_requirements.*' => 'string',
+            'inclusive_readiness' => 'nullable|string|in:yes,partially,no',
+            'simplified_steps' => 'nullable|array',
+            'support_level_required' => 'nullable|string|in:independent,light,medium,intensive',
+            'assigned_student_ids' => 'nullable|array',
+            'assigned_student_ids.*' => 'integer|exists:users,id',
         ];
     }
 

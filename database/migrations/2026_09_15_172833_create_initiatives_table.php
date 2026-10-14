@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('initiatives')) {
+            return;
+        }
+
         Schema::create('initiatives', function (Blueprint $table) {
             $table->id();
             // null => global initiative (visible to everyone); set => that

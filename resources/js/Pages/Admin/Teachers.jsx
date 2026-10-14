@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 import { FaUsers, FaEdit, FaTrash, FaCheck, FaTimes, FaPlus, FaSearch, FaCalendar, FaDownload, FaUpload } from 'react-icons/fa';
 import { getStorageUrl } from '@/utils/imageUtils';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 
 const formatSubjects = (subjects, subjectsRelation) => {
     if (Array.isArray(subjectsRelation) && subjectsRelation.length > 0) {
@@ -416,7 +417,7 @@ export default function Teachers({ teachers, auth, cities = [], filters = {} }) 
                                         ? 'bg-yellow-400 text-black'
                                         : 'bg-white text-gray-700 hover:bg-gray-100'
                                         }`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                 />
                             ))}
                         </div>

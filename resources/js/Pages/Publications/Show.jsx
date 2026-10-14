@@ -9,6 +9,7 @@ import { getPublicationFileUrl, getPublicationImageUrl } from '@/utils/imageUtil
 import AiDisclosureBadge from '@/Components/Innovation/AiDisclosureBadge';
 import AgentAttribution from '@/Components/Innovation/AgentAttribution';
 import { useTranslation } from '@/i18n';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 
 const monthKeys = [
     'common.months.january',
@@ -282,7 +283,7 @@ export default function PublicationShow({
                         </h2>
                         <div
                             className="prose prose-sm max-w-none leading-relaxed text-gray-700"
-                            dangerouslySetInnerHTML={{ __html: publicationContent }}
+                            dangerouslySetInnerHTML={{ __html: sanitizeHtml(publicationContent) }}
                         />
                     </div>
                 )}

@@ -3,6 +3,8 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { FaSearch, FaFilter, FaEye, FaCreditCard, FaUsers, FaCheckCircle, FaTimesCircle, FaClock, FaExclamationCircle, FaFileExcel, FaFileCsv } from 'react-icons/fa';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function AdminSubscriptionsIndex({
     subscriptions,
@@ -447,7 +449,7 @@ export default function AdminSubscriptionsIndex({
                                                     ? 'bg-[#A3C042] text-white'
                                                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                                 } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                            dangerouslySetInnerHTML={{ __html: link.label }}
+                                            dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                         />
                                     ))}
                                 </div>

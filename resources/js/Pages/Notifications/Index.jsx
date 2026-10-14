@@ -9,6 +9,8 @@ import MobileBottomNav from '@/Components/Mobile/MobileBottomNav';
 import MobileAppLayout from '@/Layouts/MobileAppLayout';
 import DesktopFooter from '@/Components/Mobile/DesktopFooter';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function Index({ auth, notifications, unread_count }) {
     const { t, language } = useTranslation();
@@ -340,7 +342,7 @@ export default function Index({ auth, notifications, unread_count }) {
                                             ? 'bg-[#A3C042] text-white'
                                             : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                                         } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                 />
                             ))}
                         </div>

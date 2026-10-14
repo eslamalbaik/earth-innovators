@@ -10,6 +10,7 @@ import InnovationChallengeCard from '@/Components/Challenges/InnovationChallenge
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 import { useTranslation } from '@/i18n';
 import resolveLocalizedMessage from '@/utils/resolveLocalizedMessage';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 
 export default function SchoolChallengesIndex({ auth, challenges, stats, filters, submissions = null, selectedChallenge = null }) {
     const { flash } = usePage().props;
@@ -404,7 +405,7 @@ export default function SchoolChallengesIndex({ auth, challenges, stats, filters
                                                             ? 'bg-[#A3C042] text-white shadow-sm'
                                                             : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-300'
                                                             } ${!link.url ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}
-                                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                                     />
                                                 ))}
                                             </div>
@@ -581,7 +582,7 @@ export default function SchoolChallengesIndex({ auth, challenges, stats, filters
                                                     ? 'bg-[#A3C042] text-white'
                                                     : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-300'
                                                     } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                                dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                             />
                                         ))}
                                     </div>

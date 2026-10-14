@@ -12,6 +12,8 @@ import {
 } from 'react-icons/fa';
 import { useTranslation } from '@/i18n';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function StudentPayments({ payments, stats, filters }) {
     const { t } = useTranslation();
@@ -386,7 +388,7 @@ export default function StudentPayments({ payments, stats, filters }) {
                                         ? 'bg-yellow-500 text-white'
                                         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                         } ${!link.url ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                 />
                             ))}
                         </div>

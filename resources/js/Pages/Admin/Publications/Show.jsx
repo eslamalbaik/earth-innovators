@@ -17,6 +17,7 @@ import {
 import { getPublicationFileUrl, getPublicationImageUrl } from '@/utils/imageUtils';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 import { useTranslation } from '@/i18n';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import AiDisclosureBadge from '@/Components/Innovation/AiDisclosureBadge';
 import AgentAttribution from '@/Components/Innovation/AgentAttribution';
 
@@ -174,7 +175,7 @@ export default function AdminPublicationShow({ publication }) {
                             <div className="mb-6">
                                 <h2 className="text-lg font-semibold text-gray-900 mb-2">{t('adminPublicationShowPage.contentTitle')}</h2>
                                 <div className="prose max-w-none">
-                                    <div className="text-gray-700 whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: publicationContent }} />
+                                    <div className="text-gray-700 whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: sanitizeHtml(publicationContent) }} />
                                 </div>
                             </div>
                         )}

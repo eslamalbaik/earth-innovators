@@ -4,6 +4,7 @@ import { FaArrowRight, FaCheck, FaGift, FaTimes } from 'react-icons/fa';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 import { useTranslation } from '@/i18n';
 import { resolveLocalizedMessage } from '@/utils/resolveLocalizedMessage';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 
 export default function AdminStoreRewardRequestsIndex({ requests, filters = {} }) {
     const { t, language } = useTranslation();
@@ -194,7 +195,7 @@ export default function AdminStoreRewardRequestsIndex({ requests, filters = {} }
                                         className={`px-4 py-2 rounded-lg text-sm font-medium ${
                                             link.active ? 'bg-[#A3C042] text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                         } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 ))}
                             </div>

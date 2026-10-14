@@ -8,6 +8,8 @@ import { useState } from 'react';
 import axios from 'axios';
 import { getPublicationFileUrl, getPublicationImageUrl, getPublicationTypeFallbackImage } from '../../utils/imageUtils';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 const TYPE_ACCENTS = {
     magazine: '#A3C042',
@@ -561,7 +563,7 @@ export default function PublicationsIndex({ auth, publications, filters, myPubli
                                     <span
                                         key={index}
                                         className={className}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 );
                             }
@@ -573,7 +575,7 @@ export default function PublicationsIndex({ auth, publications, filters, myPubli
                                     onClick={() => goToPublicationsPage(link.url)}
                                     className={className}
                                 >
-                                    <span dangerouslySetInnerHTML={{ __html: link.label }} />
+                                    <span dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }} />
                                 </button>
                             );
                         })}

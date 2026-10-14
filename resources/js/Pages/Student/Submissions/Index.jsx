@@ -4,6 +4,8 @@ import { FaChevronLeft, FaClipboardList, FaStar, FaTasks } from 'react-icons/fa'
 import MobileTopBar from '@/Components/Mobile/MobileTopBar';
 import MobileBottomNav from '@/Components/Mobile/MobileBottomNav';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 const STATUS_FILTERS = ['all', 'submitted', 'reviewed', 'approved', 'rejected'];
 
@@ -131,7 +133,7 @@ export default function StudentSubmissionsIndex({ auth, submissions, filterStatu
                                         ? 'bg-[#A3C042] text-white'
                                         : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                                     } ${!link.url ? 'cursor-not-allowed opacity-50' : ''}`}
-                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                             />
                         ))}
                     </div>

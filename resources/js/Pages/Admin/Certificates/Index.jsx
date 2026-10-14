@@ -17,6 +17,7 @@ import {
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 import { useToast } from '@/Contexts/ToastContext';
 import { downloadFile } from '@/utils/downloadFile';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 
 const certificateTypeKeyMap = {
     student: 'student',
@@ -379,7 +380,7 @@ export default function AdminCertificatesIndex({ certificates, stats, users, fil
                                             ? 'bg-[#A3C042] text-white'
                                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                             } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 ))}
                             </div>

@@ -3,6 +3,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 import { useTranslation } from '@/i18n';
 import resolveLocalizedMessage from '@/utils/resolveLocalizedMessage';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 import {
     FaCalendar,
     FaCheckCircle,
@@ -362,7 +363,7 @@ export default function StudentBookings({ bookings, auth }) {
                                         ? 'bg-yellow-500 text-white shadow-md'
                                         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                         } ${!link.url ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                 />
                             ))}
                         </div>

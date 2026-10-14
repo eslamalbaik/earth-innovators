@@ -36,6 +36,14 @@ class Challenge extends Model
         'badges_reward',
         'max_participants',
         'current_participants',
+        'target_audiences',
+        'participation_modes',
+        'submission_modalities',
+        'accessibility_requirements',
+        'inclusive_readiness',
+        'simplified_steps',
+        'support_level_required',
+        'assigned_student_ids',
     ];
 
     protected $casts = [
@@ -43,6 +51,12 @@ class Challenge extends Model
         'deadline' => 'datetime',
         'badges_reward' => 'array',
         'is_ai_generated' => 'boolean',
+        'target_audiences' => 'array',
+        'participation_modes' => 'array',
+        'submission_modalities' => 'array',
+        'accessibility_requirements' => 'array',
+        'simplified_steps' => 'array',
+        'assigned_student_ids' => 'array',
     ];
 
     protected $appends = [

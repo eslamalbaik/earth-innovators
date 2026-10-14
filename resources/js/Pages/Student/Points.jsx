@@ -6,6 +6,8 @@ import MobileTopBar from '@/Components/Mobile/MobileTopBar';
 import MobileBottomNav from '@/Components/Mobile/MobileBottomNav';
 import DesktopFooter from '@/Components/Mobile/DesktopFooter';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 const typeColors = {
     earned: 'bg-green-100 text-green-800 border-green-200',
@@ -242,7 +244,7 @@ export default function StudentPoints({ auth, summary, points, filters }) {
                                 className={`rounded-xl px-2 py-1.5 font-semibold transition ${
                                     link.active ? 'bg-[#A3C042] text-white' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                                 } ${!link.url ? 'cursor-not-allowed opacity-50' : ''} ${isDesktop ? 'text-sm' : 'text-xs'}`}
-                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                             />
                         ))}
                     </div>

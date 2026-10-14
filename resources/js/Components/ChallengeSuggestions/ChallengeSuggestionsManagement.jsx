@@ -2,6 +2,7 @@ import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { useTranslation } from '@/i18n';
 import { useToast } from '@/Contexts/ToastContext';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 
 const STATUS_KEYS = ['pending', 'under_review', 'approved', 'rejected'];
 
@@ -182,7 +183,7 @@ export default function ChallengeSuggestionsManagement({
                                 key={index}
                                 href={link.url || '#'}
                                 className={`rounded-lg px-3 py-1.5 text-sm ${link.active ? 'bg-[#A3C042] text-white' : 'bg-gray-50 text-gray-700'} ${!link.url ? 'pointer-events-none opacity-50' : ''}`}
-                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                             />
                         ))}
                     </div>

@@ -3,6 +3,8 @@ import StudentPageShell from '@/Components/Innovation/StudentPageShell';
 import { useState } from 'react';
 import { useTranslation } from '@/i18n';
 import '../../../css/whiteTheme.css';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 const TYPE_ICONS = {
     project: '🏗️', research: '🔬', certificate: '📜', skill: '🎯',
@@ -160,7 +162,7 @@ export default function AchievementsIndex({ achievements, statistics, types, fil
                                 className={`px-4 py-2 rounded-lg text-sm ${
                                     link.active ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200'
                                 } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                             />
                         ))}
                     </div>

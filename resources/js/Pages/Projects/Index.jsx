@@ -5,6 +5,8 @@ import MobileTopBar from '@/Components/Mobile/MobileTopBar';
 import MobileBottomNav from '@/Components/Mobile/MobileBottomNav';
 import DesktopFooter from '@/Components/Mobile/DesktopFooter';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 function parseQueryFromUrl(url) {
     if (!url || typeof url !== 'string') return { search: '', category: '' };
@@ -314,7 +316,7 @@ export default function ProjectsIndex({ auth, projects, userRole, viewMode = 'pu
                                         ? 'bg-[#A3C042] text-white'
                                         : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                                     } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                             />
                         ))}
                     </div>

@@ -92,9 +92,9 @@ class RegisteredUserController extends Controller
         }
 
         if ($request->role === 'student') {
-            $rules['grade'] = 'required|string|in:' . implode(',', config('academic.grades'));
-            $rules['section'] = 'required|string|max:10';
-            $rules['subjects'] = 'required|array|min:1';
+            $rules['grade'] = 'nullable|string|in:' . implode(',', config('academic.grades'));
+            $rules['section'] = 'nullable|string|max:50';
+            $rules['subjects'] = 'nullable|array';
             $rules['subjects.*'] = 'string|in:' . implode(',', array_keys(config('academic.subjects')));
         }
 
@@ -117,10 +117,6 @@ class RegisteredUserController extends Controller
             'school_id.exists' => 'المدرسة المختارة غير موجودة أو غير متاحة.',
             'consent_ai_processing.required' => 'يجب الموافقة على سياسة استخدام الذكاء الاصطناعي والبيانات للمتابعة.',
             'consent_ai_processing.accepted' => 'يجب الموافقة على سياسة استخدام الذكاء الاصطناعي والبيانات للمتابعة.',
-            'grade.required' => 'الصف الدراسي مطلوب.',
-            'section.required' => 'الشعبة مطلوبة.',
-            'subjects.required' => 'يجب اختيار مادة دراسية واحدة على الأقل.',
-            'subjects.min' => 'يجب اختيار مادة دراسية واحدة على الأقل.',
         ]);
 
         if ($inviteCode) {
@@ -151,9 +147,9 @@ class RegisteredUserController extends Controller
         }
 
         if ($validated['role'] === 'student') {
-            $userData['grade'] = $validated['grade'];
-            $userData['section'] = $validated['section'];
-            $userData['subjects'] = $validated['subjects'];
+            $userData['grade'] = $validated['grade'] ?? ($inviteCode?->grade ?? null);
+            $userData['section'] = $validated['section'] ?? ($inviteCode?->section ?? null);
+            $userData['subjects'] = $validated['subjects'] ?? [];
 
             if ($inviteCode && $inviteCode->teacher_id) {
                 $userData['teacher_id'] = $inviteCode->teacher_id;

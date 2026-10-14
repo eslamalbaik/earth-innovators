@@ -1,6 +1,8 @@
 import DashboardLayout from '@/Layouts/DashboardLayout';
 import { Head, Link } from '@inertiajs/react';
 import { FaUsers, FaSearch, FaEye } from 'react-icons/fa';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function Students({ auth, students, bookings }) {
     return (
@@ -156,7 +158,7 @@ export default function Students({ auth, students, bookings }) {
                                             ? 'bg-yellow-400 text-black'
                                             : 'bg-white text-gray-700 hover:bg-gray-100'
                                             }`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 ))}
                             </div>

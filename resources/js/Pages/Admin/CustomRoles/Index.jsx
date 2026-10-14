@@ -12,6 +12,8 @@ import {
     FaTimesCircle,
 } from 'react-icons/fa';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function CustomRolesIndex({ customRoles, baseRoles, filters, auth }) {
     const { t } = useTranslation();
@@ -205,7 +207,7 @@ export default function CustomRolesIndex({ customRoles, baseRoles, filters, auth
                                                 ? 'z-10 bg-blue-50 border-blue-500 text-blue-600'
                                                 : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
                                                 } ${index === 0 ? 'rounded-r-md' : index === customRoles.links.length - 1 ? 'rounded-l-md' : ''}`}
-                                            dangerouslySetInnerHTML={{ __html: link.label }}
+                                            dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                         />
                                     ))}
                                 </nav>

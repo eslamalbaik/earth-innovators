@@ -7,6 +7,7 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import { useState } from 'react';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 import { toHijriDate } from '@/utils/dateUtils';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 import { getBadgeImageUrl } from '@/utils/imageUtils';
 
 const getInitialQueryValue = (key) => {
@@ -283,7 +284,7 @@ export default function PendingBadges({ badges, auth }) {
                                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                         } ${!link.url ? 'cursor-not-allowed opacity-50' : ''}`}
                                         disabled={!link.url}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 ))}
                             </div>

@@ -53,6 +53,7 @@ class StudentSubjectController extends Controller
         return Inertia::render('Student/Subjects', [
             'studentSubjects' => $studentSubjects,
             'allSubjects' => $allSubjects,
+            'grades' => config('academic.grades', []),
         ]);
     }
 

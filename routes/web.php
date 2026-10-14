@@ -799,6 +799,7 @@ Route::middleware(['auth', 'teacher', 'membership_active'])->group(function () {
     Route::delete('/teacher/publications/{publication}', [\App\Http\Controllers\Teacher\TeacherPublicationController::class, 'destroy'])->name('teacher.publications.destroy');
 
     // إدارة التحديات
+    Route::post('/teacher/challenges/ai-adapt', [\App\Http\Controllers\Teacher\TeacherChallengeController::class, 'aiAdapt'])->name('teacher.challenges.ai-adapt');
     Route::get('/teacher/challenges', [\App\Http\Controllers\Teacher\TeacherChallengeController::class, 'index'])->name('teacher.challenges.index');
     Route::get('/teacher/challenges/create', [\App\Http\Controllers\Teacher\TeacherChallengeController::class, 'create'])->name('teacher.challenges.create');
     Route::post('/teacher/challenges', [\App\Http\Controllers\Teacher\TeacherChallengeController::class, 'store'])->name('teacher.challenges.store');
@@ -1063,6 +1064,7 @@ Route::middleware('auth')->group(function () {
     // Student Profile
     Route::get('/student/profile', [\App\Http\Controllers\Student\StudentProfileController::class, 'index'])->name('student.profile');
     Route::post('/student/profile/update-school', [\App\Http\Controllers\Student\StudentProfileController::class, 'updateSchool'])->name('student.profile.update-school');
+    Route::post('/student/profile/update-academic-info', [\App\Http\Controllers\Student\StudentProfileController::class, 'updateAcademicInfo'])->name('student.profile.update-academic-info');
     
     // Notification Preferences
     Route::get('/notification-preferences', [\App\Http\Controllers\NotificationPreferencesController::class, 'index'])->name('notification-preferences.index');

@@ -6,6 +6,7 @@ import TextInput from '@/Components/TextInput';
 import SelectInput from '@/Components/SelectInput';
 import PrimaryButton from '@/Components/PrimaryButton';
 import { toHijriDate } from '@/utils/dateUtils';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 
 const getInitialQueryValue = (key) => {
@@ -249,7 +250,7 @@ export default function SchoolProjects({ projects, auth }) {
                                             ? 'bg-[#A3C042] text-white'
                                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                             } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 ))}
                             </div>

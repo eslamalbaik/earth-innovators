@@ -119,7 +119,8 @@ class UserManagementController extends Controller
             'membership_type' => 'nullable|in:basic,subscription',
         ]);
 
-        $user = User::create([
+        $user = new User();
+        $user->forceFill([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
@@ -132,6 +133,7 @@ class UserManagementController extends Controller
             'membership_type' => $validated['membership_type'] ?? null,
             'email_verified_at' => now(),
         ]);
+        $user->save();
 
         return redirect()
             ->route('admin.users.index')

@@ -3,6 +3,7 @@ import DashboardLayout from '../../../Layouts/DashboardLayout';
 import { useState } from 'react';
 import { FaSearch, FaFile, FaUser, FaCalendar, FaStar, FaCheckCircle, FaClock, FaTimesCircle } from 'react-icons/fa';
 import { toHijriDate } from '@/utils/dateUtils';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 import { useTranslation } from '@/i18n';
 
 export default function TeacherSubmissionsIndex({ auth, submissions }) {
@@ -193,7 +194,7 @@ export default function TeacherSubmissionsIndex({ auth, submissions }) {
                                                 ? 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                                                 : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                                         }`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                 />
                             ))}
                         </div>

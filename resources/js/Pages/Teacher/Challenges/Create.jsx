@@ -8,7 +8,9 @@ import PrimaryButton from '../../../Components/PrimaryButton';
 import { useState, useRef } from 'react';
 import { useTranslation } from '@/i18n';
 
-export default function TeacherChallengeCreate({ auth, school }) {
+import InclusiveChallengePanel from '../../../Components/Challenges/InclusiveChallengePanel';
+
+export default function TeacherChallengeCreate({ auth, school, students = [] }) {
     const { t } = useTranslation();
     const [imagePreview, setImagePreview] = useState(null);
     const imageInputRef = useRef(null);
@@ -32,6 +34,20 @@ export default function TeacherChallengeCreate({ auth, school }) {
         status: 'draft',
         points_reward: 0,
         max_participants: '',
+        target_audiences: ['all'],
+        participation_modes: ['independent'],
+        submission_modalities: ['text', 'image', 'drawing'],
+        accessibility_requirements: ['visual_instructions', 'short_steps'],
+        inclusive_readiness: 'yes',
+        simplified_steps: {
+            think: '',
+            make: '',
+            test: '',
+            photo: '',
+            send: '',
+        },
+        support_level_required: 'medium',
+        assigned_student_ids: [],
     });
 
     const handleImageChange = (e) => {
@@ -432,6 +448,14 @@ export default function TeacherChallengeCreate({ auth, school }) {
                             </select>
                             <InputError message={errors.status} className="mt-2" />
                         </div>
+
+                        {/* Inclusive & Neurodiverse Settings */}
+                        <InclusiveChallengePanel
+                            data={data}
+                            setData={setData}
+                            students={students}
+                            errors={errors}
+                        />
 
                         {/* Submit Button */}
                         <div className="flex items-center justify-end gap-4">

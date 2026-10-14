@@ -1,7 +1,8 @@
 import StudentLayout from '@/Layouts/StudentLayout';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { useTranslation } from '@/i18n';
+import Modal from '@/Components/Modal';
 import {
     FaBook,
     FaPlus,
@@ -10,14 +11,34 @@ import {
     FaUsers,
     FaSearch,
     FaTrash,
+    FaEdit,
+    FaSave,
 } from 'react-icons/fa';
 
-export default function StudentSubjects({ studentSubjects, allSubjects }) {
-    const { t } = useTranslation();
+export default function StudentSubjects({ studentSubjects, allSubjects, grades = [] }) {
+    const { t, language } = useTranslation();
+    const { auth } = usePage().props;
+    const user = auth?.user;
     const [showAddModal, setShowAddModal] = useState(false);
+    const [showAcademicModal, setShowAcademicModal] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [subjectToDelete, setSubjectToDelete] = useState(null);
+
+    const academicForm = useForm({
+        grade: user?.grade || '',
+        section: user?.section || '',
+    });
+
+    const handleAcademicSubmit = (e) => {
+        e.preventDefault();
+        academicForm.post(route('student.profile.update-academic-info'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setShowAcademicModal(false);
+            },
+        });
+    };
 
     // Filter available subjects for adding
     const availableSubjects = allSubjects.filter(subject =>
@@ -67,6 +88,46 @@ export default function StudentSubjects({ studentSubjects, allSubjects }) {
                 >
                     <FaPlus />
                     {t('studentSubjectsPage.addSubject')}
+                </button>
+            </div>
+
+            {/* Student Academic Info Banner */}
+            <div className="bg-gradient-to-r from-indigo-50 via-white to-purple-50 border border-indigo-100 rounded-2xl p-4 mb-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+                <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl shadow-md flex-shrink-0">
+                        <FaGraduationCap />
+                    </div>
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm font-semibold text-gray-700">
+                                {language === 'ar' ? 'صفك وشعبتك الدراسية:' : 'Your Grade & Section:'}
+                            </span>
+                            {user?.grade ? (
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                                    {t(`academic.grades.${user.grade}`) || user.grade}
+                                    {user?.section ? ` • ${t('auth.section')} ${user.section}` : ''}
+                                </span>
+                            ) : (
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+                                    {language === 'ar' ? 'لم يتم التحديد بعد' : 'Not specified yet'}
+                                </span>
+                            )}
+                        </div>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                            {language === 'ar'
+                                ? 'يمكنك تحديث صفك وشعبتك واختيار موادك الدراسية في أي وقت بكل سهولة.'
+                                : 'Update your grade, section, and choose your academic subjects anytime.'}
+                        </p>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    onClick={() => setShowAcademicModal(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-white hover:bg-indigo-50 border border-indigo-200 transition shadow-sm"
+                >
+                    <FaEdit />
+                    <span>{user?.grade ? (language === 'ar' ? 'تعديل الصف والشعبة' : 'Edit Grade & Section') : (language === 'ar' ? 'تحديد الصف والشعبة' : 'Set Grade & Section')}</span>
                 </button>
             </div>
 
@@ -304,6 +365,82 @@ export default function StudentSubjects({ studentSubjects, allSubjects }) {
                     </div>
                 </div>
             )}
+
+            {/* Academic Info Modal (Grade & Section) */}
+            <Modal show={showAcademicModal} onClose={() => setShowAcademicModal(false)} maxWidth="md">
+                <div className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                            <FaGraduationCap className="text-indigo-600" />
+                            {language === 'ar' ? 'تعديل الصف والشعبة' : 'Edit Grade & Section'}
+                        </h2>
+                        <button
+                            onClick={() => setShowAcademicModal(false)}
+                            className="text-gray-400 hover:text-gray-600"
+                        >
+                            <FaTimes />
+                        </button>
+                    </div>
+
+                    <form onSubmit={handleAcademicSubmit} className="space-y-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                                {language === 'ar' ? 'الصف الدراسي' : 'Grade'}
+                            </label>
+                            <select
+                                value={academicForm.data.grade}
+                                onChange={(e) => academicForm.setData('grade', e.target.value)}
+                                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm"
+                            >
+                                <option value="">{language === 'ar' ? 'اختر الصف الدراسي' : 'Select Grade'}</option>
+                                {(grades || []).map((g) => (
+                                    <option key={g} value={g}>
+                                        {t(`academic.grades.${g}`) || g}
+                                    </option>
+                                ))}
+                            </select>
+                            {academicForm.errors.grade && (
+                                <p className="text-red-500 text-xs mt-1">{academicForm.errors.grade}</p>
+                            )}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                                {language === 'ar' ? 'الشعبة' : 'Section'}
+                            </label>
+                            <input
+                                type="text"
+                                value={academicForm.data.section}
+                                onChange={(e) => academicForm.setData('section', e.target.value)}
+                                placeholder={language === 'ar' ? 'مثال: أ أو 1' : 'e.g. A or 1'}
+                                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm"
+                                maxLength={50}
+                            />
+                            {academicForm.errors.section && (
+                                <p className="text-red-500 text-xs mt-1">{academicForm.errors.section}</p>
+                            )}
+                        </div>
+
+                        <div className="flex items-center gap-3 pt-3">
+                            <button
+                                type="button"
+                                onClick={() => setShowAcademicModal(false)}
+                                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2.5 rounded-lg text-sm font-medium transition"
+                            >
+                                {t('common.cancel')}
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={academicForm.processing}
+                                className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition disabled:opacity-50"
+                            >
+                                <FaSave />
+                                {academicForm.processing ? (language === 'ar' ? 'جارٍ الحفظ...' : 'Saving...') : (language === 'ar' ? 'حفظ التغييرات' : 'Save Changes')}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </Modal>
         </StudentLayout>
     );
 }

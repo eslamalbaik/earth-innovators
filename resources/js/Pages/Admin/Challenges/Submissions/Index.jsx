@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { FaTrophy, FaUser, FaCalendar, FaStar, FaCheckCircle, FaClock, FaTimesCircle, FaEye, FaArrowLeft, FaTimes } from 'react-icons/fa';
 import { useTranslation } from '@/i18n';
 import resolveLocalizedMessage from '@/utils/resolveLocalizedMessage';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 
 export default function AdminChallengeSubmissionsIndex({ auth, submissions, challenge, filters }) {
     const { flash } = usePage().props;
@@ -221,7 +222,7 @@ export default function AdminChallengeSubmissionsIndex({ auth, submissions, chal
                                         ? 'bg-[#A3C042] text-white'
                                         : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-300'
                                         } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                 />
                             ))}
                         </div>

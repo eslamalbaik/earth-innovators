@@ -32,7 +32,12 @@ Thumbs.db
 /.agents
 /.claude
 /.codegraph
+/.kilo
 /skills-lock.json
 /fix_colors.py
+/fix_pagination.js
+/fix_pagination.mjs
+/modify_student.py
+/modify_teacher.py
 /npm_install_log.txt
 /vite_log.txt

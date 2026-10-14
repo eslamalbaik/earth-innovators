@@ -199,68 +199,7 @@ export default function Register({ schools = [], grades = [], subjects = {}, inv
                                 </div>
                             )}
 
-                            {/* Grade / section / subjects for students — mandatory (requirement 5.1) */}
-                            {data.role === 'student' && (
-                                <div className="space-y-4">
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <div>
-                                            <InputLabel htmlFor="grade" value={t('auth.grade')} />
-                                            <SelectInput
-                                                id="grade"
-                                                name="grade"
-                                                value={data.grade}
-                                                onChange={(e) => setData('grade', e.target.value)}
-                                                className="block w-full py-3 border-2 border-gray-300 rounded-lg shadow-sm mt-1"
-                                                required
-                                            >
-                                                <option value="">{t('auth.selectGrade')}</option>
-                                                {grades.map((g) => (
-                                                    <option key={g} value={g}>{t(`academic.grades.${g}`)}</option>
-                                                ))}
-                                            </SelectInput>
-                                            <InputError message={errors.grade} className="mt-2" />
-                                        </div>
-                                        <div>
-                                            <InputLabel htmlFor="section" value={t('auth.section')} />
-                                            <TextInput
-                                                id="section"
-                                                name="section"
-                                                value={data.section}
-                                                onChange={(e) => setData('section', e.target.value)}
-                                                className="block w-full mt-1"
-                                                placeholder={t('auth.sectionPlaceholder')}
-                                                required
-                                            />
-                                            <InputError message={errors.section} className="mt-2" />
-                                        </div>
-                                    </div>
 
-                                    <div>
-                                        <InputLabel value={t('auth.subjects')} />
-                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2">
-                                            {Object.entries(subjects).map(([key, label]) => (
-                                                <label
-                                                    key={key}
-                                                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs cursor-pointer transition ${
-                                                        data.subjects.includes(key)
-                                                            ? 'border-[#A3C042] bg-[#A3C042]/10 font-semibold'
-                                                            : 'border-gray-300'
-                                                    }`}
-                                                >
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={data.subjects.includes(key)}
-                                                        onChange={() => toggleSubject(key)}
-                                                        className="rounded border-gray-300"
-                                                    />
-                                                    {t(`academic.subjects.${key}`)}
-                                                </label>
-                                            ))}
-                                        </div>
-                                        <InputError message={errors.subjects} className="mt-2" />
-                                    </div>
-                                </div>
-                            )}
 
                             {/* Show all errors at the top of the form */}
                             {showErrorsAlert && Object.keys(errors).length > 0 && (

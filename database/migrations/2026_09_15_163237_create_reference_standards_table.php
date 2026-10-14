@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('reference_standards')) {
+            return;
+        }
+
         Schema::create('reference_standards', function (Blueprint $table) {
             $table->id();
             $table->enum('scope', ['national', 'international']);

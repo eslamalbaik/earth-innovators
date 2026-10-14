@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { FaSearch, FaPlus, FaEdit, FaTrash, FaTags } from 'react-icons/fa';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function AdminCategoriesIndex({ categories, filters = {} }) {
     const { confirm } = useConfirmDialog();
@@ -260,7 +262,7 @@ export default function AdminCategoriesIndex({ categories, filters = {} }) {
                                                         ? 'bg-indigo-600 text-white'
                                                         : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
                                                 } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                                dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                             />
                                         ))}
                                     </div>

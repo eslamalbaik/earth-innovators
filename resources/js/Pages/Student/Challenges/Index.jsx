@@ -5,6 +5,7 @@ import MobileTopBar from '@/Components/Mobile/MobileTopBar';
 import MobileBottomNav from '@/Components/Mobile/MobileBottomNav';
 import { useTranslation } from '@/i18n';
 import { getChallengeImageUrl, getStorageUrl } from '@/utils/imageUtils';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 
 export default function StudentChallengesIndex({ auth, challenges, filters, message, categories = [], previousWinners = [] }) {
     const { t, language } = useTranslation();
@@ -466,7 +467,7 @@ export default function StudentChallengesIndex({ auth, challenges, filters, mess
                                         ? 'bg-[#A3C042] text-white'
                                         : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                                     } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                             />
                         ))}
                     </div>

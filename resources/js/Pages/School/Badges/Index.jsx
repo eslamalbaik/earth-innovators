@@ -6,6 +6,7 @@ import TextInput from '@/Components/TextInput';
 import SelectInput from '@/Components/SelectInput';
 import PrimaryButton from '@/Components/PrimaryButton';
 import { toHijriDate } from '@/utils/dateUtils';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 import { getBadgeImageUrl } from '@/utils/imageUtils';
 
 const getInitialQueryValue = (key) => {
@@ -230,7 +231,7 @@ export default function SchoolBadges({ badges, auth }) {
                                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                         } ${!link.url ? 'cursor-not-allowed opacity-50' : ''}`}
                                         disabled={!link.url}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 ))}
                             </div>

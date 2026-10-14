@@ -7,11 +7,11 @@ import Modal from '@/Components/Modal';
 import DangerButton from '@/Components/DangerButton';
 import { useToast } from '@/Contexts/ToastContext';
 import { useTranslation } from '@/i18n';
-import { FaChevronLeft, FaStar, FaMedal, FaBookmark, FaHeart, FaAward, FaEdit, FaCog, FaIdCard, FaArrowRight, FaTrophy, FaChartLine, FaGift, FaCamera, FaLock, FaTrash, FaSave, FaTimes } from 'react-icons/fa';
+import { FaChevronLeft, FaStar, FaMedal, FaBookmark, FaHeart, FaAward, FaEdit, FaCog, FaIdCard, FaArrowRight, FaTrophy, FaChartLine, FaGift, FaCamera, FaLock, FaTrash, FaSave, FaTimes, FaGraduationCap, FaBook } from 'react-icons/fa';
 import { getBadgeImageUrl, getColorFromName, getInitials, getUserImageUrl } from '@/utils/imageUtils';
 import StudentDigitalCard from '@/Components/Student/StudentDigitalCard';
 
-function StudentProfileContent({ user, stats = {}, badges = [], projects = [], activities = [], school, availableSchools = [], tags = [], onImageChange, imageInputRef, imagePreview, showPasswordModal, setShowPasswordModal, showDeleteModal, setShowDeleteModal, onSchoolChange, showSchoolModal, setShowSchoolModal, selectedSchoolId, setSelectedSchoolId }) {
+function StudentProfileContent({ user, stats = {}, badges = [], projects = [], activities = [], school, availableSchools = [], tags = [], academicGrades = [], onImageChange, imageInputRef, imagePreview, showPasswordModal, setShowPasswordModal, showDeleteModal, setShowDeleteModal, onSchoolChange, showSchoolModal, setShowSchoolModal, selectedSchoolId, setSelectedSchoolId, showAcademicModal, setShowAcademicModal }) {
     const { t, language } = useTranslation();
     // Use real data from backend - no fallback to static data
     const displayStats = {
@@ -152,6 +152,43 @@ function StudentProfileContent({ user, stats = {}, badges = [], projects = [], a
                             {schoolName}
                             <FaEdit className="text-xs" />
                         </button>
+
+                        {/* Grade and Section badge / edit button & Subjects link */}
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    if (setShowAcademicModal) {
+                                        setShowAcademicModal(true);
+                                    }
+                                }}
+                                className="text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 rounded-xl px-2.5 py-1 transition inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+                                title={language === 'ar' ? 'تعديل الصف والشعبة' : 'Edit grade & section'}
+                            >
+                                <FaGraduationCap className="text-xs text-indigo-600" />
+                                {user?.grade ? (
+                                    <span>
+                                        {t(`academic.grades.${user.grade}`) || user.grade}
+                                        {user?.section ? ` • ${t('auth.section')} ${user.section}` : ''}
+                                    </span>
+                                ) : (
+                                    <span className="text-amber-800">
+                                        {language === 'ar' ? 'تحديد الصف والشعبة' : 'Set grade & section'}
+                                    </span>
+                                )}
+                                <FaEdit className="text-[10px] text-indigo-500 ms-0.5" />
+                            </button>
+
+                            <Link
+                                href="/student/subjects"
+                                className="text-xs font-semibold text-[#5a7020] bg-[#A3C042]/15 hover:bg-[#A3C042]/25 border border-[#A3C042]/30 rounded-xl px-2.5 py-1 transition inline-flex items-center gap-1.5 shadow-sm"
+                            >
+                                <FaBook className="text-xs text-[#708827]" />
+                                <span>{language === 'ar' ? 'اختيار ومتابعة المواد' : 'Manage Subjects'}</span>
+                            </Link>
+                        </div>
                         {tags && tags.length > 0 && (
                             <div className="mt-2 flex flex-wrap justify-start gap-2">
                                 {tags.map((tag, index) => (
@@ -487,7 +524,7 @@ function StudentProfileContent({ user, stats = {}, badges = [], projects = [], a
     );
 }
 
-export default function StudentProfile({ auth, stats = {}, badges = [], projects = [], activities = [], school = null, availableSchools = [], tags = [] }) {
+export default function StudentProfile({ auth, stats = {}, badges = [], projects = [], activities = [], school = null, availableSchools = [], tags = [], academicGrades = [] }) {
     const user = auth?.user;
     const page = usePage();
     const { flash } = page.props;
@@ -497,8 +534,37 @@ export default function StudentProfile({ auth, stats = {}, badges = [], projects
     const [showPasswordModal, setShowPasswordModal] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [showSchoolModal, setShowSchoolModal] = useState(false);
+    const [showAcademicModal, setShowAcademicModal] = useState(false);
     const [selectedSchoolId, setSelectedSchoolId] = useState(school?.id || user?.school_id || null);
     const imageInputRef = useRef(null);
+
+    const academicForm = useForm({
+        grade: user?.grade || '',
+        section: user?.section || '',
+    });
+
+    useEffect(() => {
+        if (user) {
+            academicForm.setData({
+                grade: user.grade || '',
+                section: user.section || '',
+            });
+        }
+    }, [user?.grade, user?.section]);
+
+    const handleAcademicSubmit = (e) => {
+        e.preventDefault();
+        academicForm.post(route('student.profile.update-academic-info'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setShowAcademicModal(false);
+                showSuccess(language === 'ar' ? 'تم تحديث الصف والشعبة بنجاح' : 'Academic info updated successfully');
+            },
+            onError: (errs) => {
+                showError(Object.values(errs)[0] || 'حدث خطأ أثناء التحديث');
+            }
+        });
+    };
 
     // Show toast notifications from flash messages
     useEffect(() => {
@@ -709,6 +775,9 @@ export default function StudentProfile({ auth, stats = {}, badges = [], projects
                             setShowSchoolModal={setShowSchoolModal}
                             selectedSchoolId={selectedSchoolId}
                             setSelectedSchoolId={setSelectedSchoolId}
+                            academicGrades={academicGrades}
+                            showAcademicModal={showAcademicModal}
+                            setShowAcademicModal={setShowAcademicModal}
                         />
                         <input
                             ref={imageInputRef}
@@ -942,6 +1011,82 @@ export default function StudentProfile({ auth, stats = {}, badges = [], projects
                             </button>
                         </div>
                     </div>
+                </div>
+            </Modal>
+
+            {/* Academic Info Change Modal (Grade & Section) */}
+            <Modal show={showAcademicModal} onClose={() => setShowAcademicModal(false)} maxWidth="md">
+                <div className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                            <FaGraduationCap className="text-indigo-600" />
+                            {language === 'ar' ? 'تعديل الصف والشعبة' : 'Edit Grade & Section'}
+                        </h2>
+                        <button
+                            onClick={() => setShowAcademicModal(false)}
+                            className="text-gray-400 hover:text-gray-600"
+                        >
+                            <FaTimes />
+                        </button>
+                    </div>
+
+                    <form onSubmit={handleAcademicSubmit} className="space-y-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                                {language === 'ar' ? 'الصف الدراسي' : 'Grade'}
+                            </label>
+                            <select
+                                value={academicForm.data.grade}
+                                onChange={(e) => academicForm.setData('grade', e.target.value)}
+                                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm"
+                            >
+                                <option value="">{language === 'ar' ? 'اختر الصف الدراسي' : 'Select Grade'}</option>
+                                {(academicGrades || []).map((g) => (
+                                    <option key={g} value={g}>
+                                        {t(`academic.grades.${g}`) || g}
+                                    </option>
+                                ))}
+                            </select>
+                            {academicForm.errors.grade && (
+                                <p className="text-red-500 text-xs mt-1">{academicForm.errors.grade}</p>
+                            )}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                                {language === 'ar' ? 'الشعبة' : 'Section'}
+                            </label>
+                            <input
+                                type="text"
+                                value={academicForm.data.section}
+                                onChange={(e) => academicForm.setData('section', e.target.value)}
+                                placeholder={language === 'ar' ? 'مثال: أ أو 1' : 'e.g. A or 1'}
+                                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm"
+                                maxLength={50}
+                            />
+                            {academicForm.errors.section && (
+                                <p className="text-red-500 text-xs mt-1">{academicForm.errors.section}</p>
+                            )}
+                        </div>
+
+                        <div className="flex items-center gap-3 pt-3">
+                            <button
+                                type="button"
+                                onClick={() => setShowAcademicModal(false)}
+                                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2.5 rounded-lg text-sm font-medium transition"
+                            >
+                                {t('common.cancel')}
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={academicForm.processing}
+                                className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition disabled:opacity-50"
+                            >
+                                <FaSave />
+                                {academicForm.processing ? (language === 'ar' ? 'جارٍ الحفظ...' : 'Saving...') : (language === 'ar' ? 'حفظ التغييرات' : 'Save Changes')}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </Modal>
         </div>

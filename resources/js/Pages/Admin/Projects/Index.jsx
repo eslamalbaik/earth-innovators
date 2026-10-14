@@ -16,6 +16,8 @@ import {
     FaRobot,
     FaSpinner
 } from 'react-icons/fa';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function AdminProjectsIndex({ projects, stats, filters, users, schools, teachers }) {
     const { confirm } = useConfirmDialog();
@@ -490,7 +492,7 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
                                             ? 'bg-[#A3C042] text-white'
                                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                             } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 ))}
                             </div>

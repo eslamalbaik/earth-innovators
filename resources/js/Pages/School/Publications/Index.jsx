@@ -4,6 +4,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { FaBook, FaPlus, FaCalendar, FaEye, FaEdit, FaTrash } from 'react-icons/fa';
 import { useState } from 'react';
 import { getPublicationImageUrl } from '@/utils/imageUtils';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 import { toHijriDate } from '@/utils/dateUtils';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 
@@ -321,7 +322,7 @@ export default function SchoolPublicationsIndex({ auth, publications, stats, fil
                                                 ? 'bg-[#A3C042] text-white'
                                                 : 'bg-white text-gray-700 hover:bg-gray-100'
                                                 } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                            dangerouslySetInnerHTML={{ __html: link.label }}
+                                            dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                         />
                                     ))}
                                 </div>

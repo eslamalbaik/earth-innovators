@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { FaSearch, FaFilter, FaEye, FaEdit, FaTrash, FaPlus, FaTrophy, FaSave, FaTimes, FaAward, FaUser } from 'react-icons/fa';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function AdminBadgesIndex({ badges, stats, filters = {}, users = [] }) {
     const { confirm } = useConfirmDialog();
@@ -359,7 +361,7 @@ export default function AdminBadgesIndex({ badges, stats, filters = {}, users = 
                                                 ? 'bg-[#A3C042] text-white'
                                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                             } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 ))}
                             </div>

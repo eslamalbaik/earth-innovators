@@ -13,6 +13,8 @@ import InputError from '@/Components/InputError';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 import { useTranslation } from '@/i18n';
 import PhoneInput from '@/Components/PhoneInput';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function Index({ auth, students, availableBadges, availableStudents = [] }) {
     const { t, language } = useTranslation();
@@ -352,7 +354,7 @@ export default function Index({ auth, students, availableBadges, availableStuden
                                                         ? 'z-10 bg-[#A3C042] border-[#A3C042] text-white'
                                                         : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
                                                         } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                                    dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                                 />
                                             ))}
                                         </nav>

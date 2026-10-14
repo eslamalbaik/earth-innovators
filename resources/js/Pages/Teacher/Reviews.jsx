@@ -10,6 +10,7 @@ import {
     FaReply,
 } from 'react-icons/fa';
 import { getInitials, getColorFromName } from '@/utils/imageUtils';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 
 export default function TeacherReviews({ reviews, stats, teacher }) {
     const { t, language } = useTranslation();
@@ -269,7 +270,7 @@ export default function TeacherReviews({ reviews, stats, teacher }) {
                                         ? 'bg-yellow-500 text-white'
                                         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                         } ${!link.url ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                 />
                             ))}
                         </div>

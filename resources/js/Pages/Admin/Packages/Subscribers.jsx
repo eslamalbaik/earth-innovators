@@ -4,6 +4,8 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { FaArrowRight, FaUsers, FaCalendar, FaCheckCircle, FaClock, FaTimesCircle, FaSearch, FaSync, FaBan, FaEdit } from 'react-icons/fa';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function AdminPackagesSubscribers({ package: pkg, subscribers, filters = {} }) {
     const { confirm } = useConfirmDialog();
@@ -280,7 +282,7 @@ export default function AdminPackagesSubscribers({ package: pkg, subscribers, fi
                                             ? 'bg-[#A3C042] text-white'
                                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                             } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 ))}
                             </div>

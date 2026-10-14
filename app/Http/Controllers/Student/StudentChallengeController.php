@@ -237,6 +237,11 @@ class StudentChallengeController extends Controller
             abort(403, __('messages.msg_161'));
         }
 
+        // إذا كان التحدي مخصصاً لطلاب معينين
+        if (!empty($challenge->assigned_student_ids) && !in_array($student->id, $challenge->assigned_student_ids)) {
+            abort(403, 'هذا التحدي مخصص لمجموعة طلاب محددة.');
+        }
+
         $membershipSummary = $this->membershipAccessService->getMembershipSummary($student);
         $challenge = $this->submissionService->getChallengeDetailsForStudent($challenge->id, $student->id);
 
@@ -259,6 +264,11 @@ class StudentChallengeController extends Controller
             abort(403, __('messages.msg_162'));
         }
 
+        // إذا كان التحدي مخصصاً لطلاب معينين
+        if (!empty($challenge->assigned_student_ids) && !in_array($student->id, $challenge->assigned_student_ids)) {
+            abort(403, 'هذا التحدي مخصص لمجموعة طلاب محددة.');
+        }
+
         if (!$challenge->isActive()) {
             return back()->withErrors([
                 'error' => 'هذا التحدي غير نشط حالياً',
@@ -268,6 +278,8 @@ class StudentChallengeController extends Controller
         $validated = $request->validate([
             'answer' => 'nullable|string|max:5000',
             'comment' => 'nullable|string|max:1000',
+            'submission_modality' => 'nullable|string|max:50',
+            'actual_support_level' => 'nullable|string|in:independent,light,medium,intensive',
             'files' => 'nullable|array|max:5',
             'files.*' => 'file|max:10240', // 10MB max per file
         ], [

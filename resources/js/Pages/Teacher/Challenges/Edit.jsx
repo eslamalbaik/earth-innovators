@@ -8,7 +8,9 @@ import PrimaryButton from '../../../Components/PrimaryButton';
 import { useState, useRef, useEffect } from 'react';
 import { useTranslation } from '@/i18n';
 
-export default function TeacherChallengeEdit({ auth, challenge }) {
+import InclusiveChallengePanel from '../../../Components/Challenges/InclusiveChallengePanel';
+
+export default function TeacherChallengeEdit({ auth, challenge, students = [] }) {
     const { t } = useTranslation();
     const [imagePreview, setImagePreview] = useState(null);
     const [existingImage, setExistingImage] = useState(challenge?.image_url || null);
@@ -33,6 +35,20 @@ export default function TeacherChallengeEdit({ auth, challenge }) {
         status: challenge?.status || 'draft',
         points_reward: challenge?.points_reward || 0,
         max_participants: challenge?.max_participants || '',
+        target_audiences: challenge?.target_audiences || ['all'],
+        participation_modes: challenge?.participation_modes || ['independent'],
+        submission_modalities: challenge?.submission_modalities || ['text', 'image', 'drawing'],
+        accessibility_requirements: challenge?.accessibility_requirements || ['visual_instructions', 'short_steps'],
+        inclusive_readiness: challenge?.inclusive_readiness || 'yes',
+        simplified_steps: challenge?.simplified_steps || {
+            think: '',
+            make: '',
+            test: '',
+            photo: '',
+            send: '',
+        },
+        support_level_required: challenge?.support_level_required || 'medium',
+        assigned_student_ids: challenge?.assigned_student_ids || [],
     });
 
     useEffect(() => {
@@ -414,6 +430,14 @@ export default function TeacherChallengeEdit({ auth, challenge }) {
                             </select>
                             <InputError message={errors.status} className="mt-2" />
                         </div>
+
+                        {/* Inclusive & Neurodiverse Settings */}
+                        <InclusiveChallengePanel
+                            data={data}
+                            setData={setData}
+                            students={students}
+                            errors={errors}
+                        />
 
                         <div className="flex items-center justify-end gap-4">
                             <PrimaryButton disabled={processing}>

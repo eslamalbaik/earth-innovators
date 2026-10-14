@@ -5,6 +5,8 @@ import { useState, useEffect } from 'react';
 import InnovationChallengeCard from '@/Components/Challenges/InnovationChallengeCard';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function TeacherChallengesIndex({ auth, challenges }) {
     const { confirm } = useConfirmDialog();
@@ -221,7 +223,7 @@ export default function TeacherChallengesIndex({ auth, challenges }) {
                                                 ? 'bg-[#A3C042] text-white'
                                                 : 'bg-white text-gray-700 hover:bg-gray-100'
                                                 } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                            dangerouslySetInnerHTML={{ __html: link.label }}
+                                            dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                         />
                                     ))}
                                 </div>

@@ -3,6 +3,8 @@ import { Head, useForm, router } from '@inertiajs/react';
 import { FaSearch, FaFilter, FaEye, FaEdit, FaTrash, FaDownload, FaEnvelope, FaCheck, FaTimes, FaClock, FaUser, FaCalendar, FaDollarSign, FaSpinner } from 'react-icons/fa';
 import { useState } from 'react';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function BookingsIndex({ bookings, filters, auth, teachers }) {
     const { t } = useTranslation();
@@ -526,7 +528,7 @@ export default function BookingsIndex({ bookings, filters, auth, teachers }) {
                                                         ? 'z-10 bg-yellow-50 border-yellow-500 text-yellow-600'
                                                         : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
                                                         } ${!link.url ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
-                                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                                    dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                                 />
                                             ))}
                                         </nav>

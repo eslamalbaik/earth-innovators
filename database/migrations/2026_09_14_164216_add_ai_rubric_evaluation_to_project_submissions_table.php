@@ -13,6 +13,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasColumn('project_submissions', 'ai_rubric_evaluation')) {
+            return;
+        }
+
         Schema::table('project_submissions', function (Blueprint $table) {
             $table->json('ai_rubric_evaluation')->nullable()->after('feedback');
         });

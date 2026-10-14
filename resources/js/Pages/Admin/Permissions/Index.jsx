@@ -13,6 +13,8 @@ import {
     FaUserShield,
     FaUserTie,
 } from 'react-icons/fa';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function PermissionsIndex({ adminUsers, stats, filters, auth }) {
     const { t } = useTranslation();
@@ -273,7 +275,7 @@ export default function PermissionsIndex({ adminUsers, stats, filters, auth }) {
                                                     ? 'z-10 bg-blue-50 border-blue-500 text-blue-600'
                                                     : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
                                                 } ${index === 0 ? 'rounded-r-md' : index === adminUsers.links.length - 1 ? 'rounded-l-md' : ''}`}
-                                            dangerouslySetInnerHTML={{ __html: link.label }}
+                                            dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                         />
                                     ))}
                                 </nav>

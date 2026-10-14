@@ -2,6 +2,8 @@ import { Head, Link } from '@inertiajs/react';
 import DashboardLayout from '../../../Layouts/DashboardLayout';
 import { FaTrophy, FaUsers, FaCalendar, FaEye } from 'react-icons/fa';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function SchoolChallengeSubmissionsChallenges({ auth, challenges }) {
     const { t, language } = useTranslation();
@@ -108,7 +110,7 @@ export default function SchoolChallengeSubmissionsChallenges({ auth, challenges 
                                         ? 'bg-[#A3C042] text-white'
                                         : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-300'
                                         } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                 />
                             ))}
                         </div>

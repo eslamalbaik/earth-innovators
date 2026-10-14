@@ -12,13 +12,27 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use App\Services\AIEngine\InclusiveChallengeService;
 use Inertia\Response;
 
 class TeacherChallengeController extends Controller
 {
     public function __construct(
-        private ChallengeService $challengeService
+        private ChallengeService $challengeService,
+        private InclusiveChallengeService $inclusiveService,
     ) {}
+
+    /**
+     * تكييف التحدي بالذكاء الاصطناعي لطلاب التوحد وصعوبات التعلم
+     */
+    public function aiAdapt(Request $request)
+    {
+        $adapted = $this->inclusiveService->adaptChallenge($request->all());
+        return response()->json([
+            'success' => true,
+            'data' => $adapted,
+        ]);
+    }
 
     /**
      * عرض قائمة تحديات المعلم
@@ -53,11 +67,23 @@ class TeacherChallengeController extends Controller
                 ->withErrors(['error' => __('messages.msg_180')]);
         }
 
+        // جلب طلاب المعلم للاختيار والتخصيص
+        $students = \App\Models\User::where('role', 'student')
+            ->where(function ($q) use ($user) {
+                $q->where('teacher_id', $user->id);
+                if ($user->school_id) {
+                    $q->orWhere('school_id', $user->school_id);
+                }
+            })
+            ->select(['id', 'name', 'email', 'special_needs_profile', 'grade', 'section'])
+            ->get();
+
         return Inertia::render('Teacher/Challenges/Create', [
             'school' => $school ? [
                 'id' => $school->id,
                 'name' => $school->name,
             ] : null,
+            'students' => $students,
             'auth' => [
                 'user' => $user,
             ],
@@ -162,8 +188,19 @@ class TeacherChallengeController extends Controller
 
         $challenge->load(['creator', 'school']);
 
+        $students = \App\Models\User::where('role', 'student')
+            ->where(function ($q) use ($user) {
+                $q->where('teacher_id', $user->id);
+                if ($user->school_id) {
+                    $q->orWhere('school_id', $user->school_id);
+                }
+            })
+            ->select(['id', 'name', 'email', 'special_needs_profile', 'grade', 'section'])
+            ->get();
+
         return Inertia::render('Teacher/Challenges/Edit', [
             'challenge' => $challenge,
+            'students' => $students,
             'auth' => [
                 'user' => $user,
             ],

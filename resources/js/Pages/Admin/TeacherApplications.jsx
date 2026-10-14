@@ -1,6 +1,8 @@
 import { Head } from '@inertiajs/react';
 import { FaEye, FaCheck, FaTimes, FaClock, FaSearch, FaFilter, FaDownload } from 'react-icons/fa';
 import AdminLayout from '../../Layouts/AdminLayout';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function TeacherApplications({ applications, stats, filters }) {
     const getStatusBadge = (status) => {
@@ -290,7 +292,7 @@ export default function TeacherApplications({ applications, stats, filters }) {
                                                         ? 'z-10 bg-blue-50 border-blue-500 text-blue-600'
                                                         : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
                                                         }`}
-                                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                                    dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                                 />
                                             ))}
                                         </nav>

@@ -39,6 +39,8 @@ export default function StudentChallengeShow({ auth, challenge, membershipSummar
     const submissionForm = useForm({
         answer: existingSubmission?.answer || '',
         comment: existingSubmission?.comment || '',
+        submission_modality: existingSubmission?.submission_modality || 'drawing',
+        actual_support_level: existingSubmission?.actual_support_level || 'independent',
         files: [],
     });
 
@@ -273,6 +275,72 @@ export default function StudentChallengeShow({ auth, challenge, membershipSummar
             {/* Details Tab */}
             {activeTab === 'details' && (
                 <div className="space-y-4">
+                    {/* Simplified 5 Steps Guide for Neurodiverse / Autism / All Kids */}
+                    {challenge.simplified_steps && Object.values(challenge.simplified_steps).some(Boolean) && (
+                        <div className="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 rounded-2xl border-2 border-indigo-200 p-5 shadow-sm">
+                            <div className="flex items-center justify-between mb-4">
+                                <div className="flex items-center gap-2">
+                                    <span className="text-2xl">🚀</span>
+                                    <h3 className="text-base font-extrabold text-indigo-950">مهمتك الإبداعية يا بطل!</h3>
+                                </div>
+                                <Link
+                                    href="/chat"
+                                    className="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-full font-bold hover:bg-indigo-700 transition flex items-center gap-1 shadow-sm"
+                                >
+                                    <span>اسأل وكيلك الذكي 🤖</span>
+                                </Link>
+                            </div>
+
+                            <div className="space-y-2.5">
+                                {challenge.simplified_steps.think && (
+                                    <div className="flex items-start gap-3 bg-white/90 p-3 rounded-xl border border-indigo-100 shadow-2xs">
+                                        <span className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs shrink-0">1 🧠</span>
+                                        <div>
+                                            <div className="text-[11px] font-bold text-blue-700">1. فكّر</div>
+                                            <div className="text-sm font-semibold text-gray-800">{challenge.simplified_steps.think}</div>
+                                        </div>
+                                    </div>
+                                )}
+                                {challenge.simplified_steps.make && (
+                                    <div className="flex items-start gap-3 bg-white/90 p-3 rounded-xl border border-indigo-100 shadow-2xs">
+                                        <span className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-xs shrink-0">2 🛠️</span>
+                                        <div>
+                                            <div className="text-[11px] font-bold text-emerald-700">2. اصنع</div>
+                                            <div className="text-sm font-semibold text-gray-800">{challenge.simplified_steps.make}</div>
+                                        </div>
+                                    </div>
+                                )}
+                                {challenge.simplified_steps.test && (
+                                    <div className="flex items-start gap-3 bg-white/90 p-3 rounded-xl border border-indigo-100 shadow-2xs">
+                                        <span className="w-7 h-7 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-xs shrink-0">3 🔬</span>
+                                        <div>
+                                            <div className="text-[11px] font-bold text-amber-700">3. جرّب</div>
+                                            <div className="text-sm font-semibold text-gray-800">{challenge.simplified_steps.test}</div>
+                                        </div>
+                                    </div>
+                                )}
+                                {challenge.simplified_steps.photo && (
+                                    <div className="flex items-start gap-3 bg-white/90 p-3 rounded-xl border border-indigo-100 shadow-2xs">
+                                        <span className="w-7 h-7 rounded-full bg-purple-100 text-purple-700 font-bold flex items-center justify-center text-xs shrink-0">4 📸</span>
+                                        <div>
+                                            <div className="text-[11px] font-bold text-purple-700">4. صوّر</div>
+                                            <div className="text-sm font-semibold text-gray-800">{challenge.simplified_steps.photo}</div>
+                                        </div>
+                                    </div>
+                                )}
+                                {challenge.simplified_steps.send && (
+                                    <div className="flex items-start gap-3 bg-white/90 p-3 rounded-xl border border-indigo-100 shadow-2xs">
+                                        <span className="w-7 h-7 rounded-full bg-rose-100 text-rose-700 font-bold flex items-center justify-center text-xs shrink-0">5 🚀</span>
+                                        <div>
+                                            <div className="text-[11px] font-bold text-rose-700">5. أرسل</div>
+                                            <div className="text-sm font-semibold text-gray-800">{challenge.simplified_steps.send}</div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
                     {(language === 'ar' && challenge.objective_ar ? challenge.objective_ar : challenge.objective) && (
                         <div className="bg-white rounded-2xl border border-gray-100 p-4">
                             <h3 className="text-sm font-bold text-gray-900 mb-2">{t('studentChallengesShowPage.sections.objective')}</h3>
@@ -369,11 +437,71 @@ export default function StudentChallengeShow({ auth, challenge, membershipSummar
                                 id="comment"
                                 value={submissionForm.data.comment}
                                 onChange={(e) => submissionForm.setData('comment', e.target.value)}
-                                rows={4}
+                                rows={3}
                                 className="mt-2 block w-full rounded-xl border-gray-300 shadow-sm focus:border-[#A3C042] focus:ring-[#A3C042] text-sm"
                                 placeholder={t('studentChallengesShowPage.form.commentPlaceholder')}
                             />
                             <InputError message={submissionForm.errors.comment} className="mt-2" />
+                        </div>
+
+                        {/* وسيلة التسليم المفضلة */}
+                        <div className="mb-4 p-4 bg-gray-50 rounded-2xl border border-gray-200">
+                            <label className="block text-xs font-bold text-gray-700 mb-2">
+                                🎨 كيف قمت بتقديم حلك الإبداعي؟ (وسيلة التسليم)
+                            </label>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                {[
+                                    { id: 'drawing', label: 'رسمة جميلة', icon: '🎨' },
+                                    { id: 'model_photo', label: 'مجسم أو نموذج', icon: '🧱' },
+                                    { id: 'image', label: 'صورة من عملي', icon: '📷' },
+                                    { id: 'audio', label: 'تسجيل صوتي', icon: '🎙️' },
+                                    { id: 'video', label: 'فيديو قصير', icon: '🎥' },
+                                    { id: 'text', label: 'كتابة نصية', icon: '📝' },
+                                ].map((mod) => (
+                                    <button
+                                        key={mod.id}
+                                        type="button"
+                                        onClick={() => submissionForm.setData('submission_modality', mod.id)}
+                                        className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                                            submissionForm.data.submission_modality === mod.id
+                                                ? 'bg-emerald-50 border-emerald-500 text-emerald-800 shadow-xs'
+                                                : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-100'
+                                        }`}
+                                    >
+                                        <span>{mod.icon}</span>
+                                        <span>{mod.label}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* مؤشر الاستقلالية */}
+                        <div className="mb-4 p-4 bg-indigo-50/60 rounded-2xl border border-indigo-100">
+                            <label className="block text-xs font-bold text-indigo-950 mb-2">
+                                🌟 كيف ساعدك الآخرون في إنجاز التحدي؟ (مؤشر الاستقلالية)
+                            </label>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {[
+                                    { id: 'independent', label: 'نفذته بمفردي تماماً 🥇', desc: 'استقلالية كاملة' },
+                                    { id: 'light', label: 'تذكير أو توجيه بسيط 🥈', desc: 'دعم خفيف' },
+                                    { id: 'medium', label: 'مساعدة في بعض الخطوات 🥉', desc: 'دعم متوسط' },
+                                    { id: 'intensive', label: 'مساعدة من المعلم أو الأسرة 🤝', desc: 'دعم مكثف' },
+                                ].map((lvl) => (
+                                    <button
+                                        key={lvl.id}
+                                        type="button"
+                                        onClick={() => submissionForm.setData('actual_support_level', lvl.id)}
+                                        className={`flex flex-col text-right p-2.5 rounded-xl border transition cursor-pointer ${
+                                            submissionForm.data.actual_support_level === lvl.id
+                                                ? 'bg-indigo-100 border-indigo-500 text-indigo-950 font-bold'
+                                                : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
+                                        }`}
+                                    >
+                                        <span className="text-xs">{lvl.label}</span>
+                                        <span className="text-[10px] text-gray-500">{lvl.desc}</span>
+                                    </button>
+                                ))}
+                            </div>
                         </div>
 
                         <div className="mb-4">

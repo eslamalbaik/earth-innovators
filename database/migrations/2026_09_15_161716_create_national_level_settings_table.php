@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('national_level_settings')) {
+            return;
+        }
+
         Schema::create('national_level_settings', function (Blueprint $table) {
             $table->id();
             $table->string('code', 10)->unique();

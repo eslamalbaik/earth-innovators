@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import { FaMedal, FaPlus, FaEye, FaClock, FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
 import { useTranslation } from '@/i18n';
 import { toHijriDate } from '@/utils/dateUtils';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 import { getBadgeImageUrl } from '@/utils/imageUtils';
 
 export default function TeacherBadges({ badges, auth }) {
@@ -131,7 +132,7 @@ export default function TeacherBadges({ badges, auth }) {
                                             ? 'bg-[#A3C042] text-white'
                                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                         } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 ))}
                             </div>

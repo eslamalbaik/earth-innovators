@@ -24,6 +24,8 @@ import {
 import PhoneInput from '@/Components/PhoneInput';
 import PasswordInput from '@/Components/PasswordInput';
 import { useToast } from '@/Contexts/ToastContext';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 export default function UsersIndex({ users, stats, filters, auth, schools: initialSchools, customRoles = [] }) {
     const { t, language } = useTranslation();
@@ -509,7 +511,7 @@ export default function UsersIndex({ users, stats, filters, auth, schools: initi
                                             ? 'bg-[#A3C042] text-white'
                                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                             } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                     />
                                 ))}
                             </div>

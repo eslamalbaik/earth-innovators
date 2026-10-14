@@ -6,6 +6,8 @@ import TeacherCard from '../Components/Teachers/TeacherCard';
 import CTASection from '../Components/Sections/CTASection';
 import SectionTitle from '../Components/SectionTitle';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 const SEARCH_DEBOUNCE_MS = 350;
 
@@ -156,7 +158,7 @@ export default function Teachers({ auth, teachers = [], filters: initialFilters 
                                                     <button
                                                         key={index}
                                                         onClick={() => link.url && router.get(link.url)}
-                                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                                        dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                                         className={`px-4 py-2 rounded-lg border ${link.active
                                                             ? 'bg-yellow-400 text-black border-yellow-400'
                                                             : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'

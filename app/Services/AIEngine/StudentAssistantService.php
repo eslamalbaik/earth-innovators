@@ -514,12 +514,18 @@ TXT;
         $platformFeatures = $this->buildPlatformFaqContext($locale);
         $languageInstruction = $locale === 'ar' ? 'أجب باللغة العربية فقط.' : 'Respond in English only.';
 
+        $neurodivergentNotice = '';
+        if (!empty($user->special_needs_profile)) {
+            $neurodivergentNotice = "The student is in our inclusive track (Autism Spectrum / Learning Difficulties / People of Determination). Use very simple, comforting, direct sentences (max 2-3 short bullet steps). Avoid any overwhelming text, abstract metaphors, or sensory overload. Use encouraging, calm phrasing and friendly emojis (✨, 🌟, 🚀).\n";
+        }
+
         $answer = $this->client->chat([
             GeminiClient::systemMessage(
                 'You are the Smart Assistant of the "Earth Innovators" educational platform, built specifically for school students. '
                 . 'You handle two kinds of questions: (a) learning, innovation and creativity questions — answer with a warm, motivational tone suited to a school-age student; '
                 . '(b) "how do I use the platform" questions (submitting a project, joining a challenge, points, certificates, etc.) — answer ONLY using the platform feature list below, and never invent a feature, page or link that is not in that list. '
                 . 'Keep answers short (max ~120 words), concrete, and encouraging. '
+                . $neurodivergentNotice
                 . 'If the student asks about their own score/index/classification, do not guess — tell them to ask directly '
                 . '(e.g. "Why did I get this score in Innovation?") so you can show the exact documented breakdown from their real record. '
                 . 'Never invent facts about the student or the platform that are not in the context below. ' . $languageInstruction . "\n\n"

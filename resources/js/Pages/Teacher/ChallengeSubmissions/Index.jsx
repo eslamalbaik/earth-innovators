@@ -14,6 +14,7 @@ import {
 } from 'react-icons/fa';
 import { useBackIcon, useTranslation } from '@/i18n';
 import { toHijriDate } from '@/utils/dateUtils';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 import resolveLocalizedMessage from '@/utils/resolveLocalizedMessage';
 
 export default function TeacherChallengeSubmissionsIndex({ auth, submissions, challenge, filters }) {
@@ -240,7 +241,7 @@ export default function TeacherChallengeSubmissionsIndex({ auth, submissions, ch
                                         ? 'bg-[#A3C042] text-white'
                                         : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-300'
                                     } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                 />
                             ))}
                         </div>

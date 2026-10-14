@@ -4,6 +4,7 @@ import { FaFilter, FaChevronDown, FaImage, FaEye, FaStar, FaTrophy, FaPlus } fro
 import MobileTopBar from '@/Components/Mobile/MobileTopBar';
 import MobileBottomNav from '@/Components/Mobile/MobileBottomNav';
 import { useDirection, getDropdownPosition } from '@/utils/directionUtils';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 import { useTranslation } from '@/i18n';
 
 export default function StudentProjectsIndex({ auth, projects, message, noticeKey, canStartNewSubmission = false }) {
@@ -256,7 +257,7 @@ export default function StudentProjectsIndex({ auth, projects, message, noticeKe
                                         ? 'bg-[#A3C042] text-white'
                                         : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                                     } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                             />
                         ))}
                     </div>

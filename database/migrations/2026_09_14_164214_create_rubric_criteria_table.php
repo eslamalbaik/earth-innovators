@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('rubric_criteria')) {
+            return;
+        }
+
         Schema::create('rubric_criteria', function (Blueprint $table) {
             $table->id();
             $table->foreignId('rubric_id')->constrained('rubrics')->cascadeOnDelete();

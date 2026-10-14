@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { FaPlus, FaClock, FaCheckCircle, FaTimesCircle, FaEdit, FaTrash } from 'react-icons/fa';
 import { toHijriDate } from '@/utils/dateUtils';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 import MobileAppLayout from '@/Layouts/MobileAppLayout';
 import MobileTopBar from '@/Components/Mobile/MobileTopBar';
@@ -225,7 +226,7 @@ export default function TeacherProjects({ projects, auth }) {
                                 key={index}
                                 href={link.url || '#'}
                                 className={`px-3 py-2 rounded-xl text-sm font-semibold transition ${link.active ? 'bg-[#A3C042] text-white' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'} ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                             />
                         ))}
                     </div>

@@ -17,6 +17,8 @@ import ModernChallengeCardGrid from '@/Components/Challenges/ModernChallengeCard
 import InnovationChallengeCard from '@/Components/Challenges/InnovationChallengeCard';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 import { useTranslation } from '@/i18n';
+import { sanitizePaginationLabel } from '@/utils/sanitizeHtml';
+
 
 // PERFORMANCE: Lazy load AnalyticsPreview - only loads when analytics prop exists
 // This reduces initial bundle size since analytics is optional
@@ -384,7 +386,7 @@ export default function AdminChallengesIndex({ challenges, stats, filters, analy
                                                         ? 'bg-primary-500 text-white shadow-sm'
                                                         : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-300'
                                                         } ${!link.url ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}
-                                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                                    dangerouslySetInnerHTML={{ __html: sanitizePaginationLabel(link.label) }}
                                                 />
                                             ))}
                                         </div>

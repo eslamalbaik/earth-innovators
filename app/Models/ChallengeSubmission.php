@@ -22,6 +22,11 @@ class ChallengeSubmission extends Model
         'rating',
         'badges',
         'points_earned',
+        'submission_modality',
+        'actual_support_level',
+        'ai_initial_evaluation',
+        'growth_score',
+        'growth_analysis',
         'submitted_at',
         'reviewed_at',
     ];
@@ -29,7 +34,9 @@ class ChallengeSubmission extends Model
     protected $casts = [
         'files' => 'array',
         'badges' => 'array',
+        'ai_initial_evaluation' => 'array',
         'rating' => 'decimal:2',
+        'growth_score' => 'decimal:2',
         'submitted_at' => 'datetime',
         'reviewed_at' => 'datetime',
     ];
