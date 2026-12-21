@@ -8,6 +8,8 @@ import InputError from '../../../Components/InputError';
 import PrimaryButton from '../../../Components/PrimaryButton';
 import { getProjectFileUrl, getProjectImageUrl } from '@/utils/imageUtils';
 import { useTranslation } from '@/i18n';
+import ProjectMediaUploader from '@/Components/Projects/ProjectMediaUploader';
+import { firstMediaError, getProjectDocumentFiles, getProjectMediaList } from '@/utils/projectMedia';
 
 export default function EditProject({ auth, project, school, schools = [], rubrics = [] }) {
     const { t, language } = useTranslation();
@@ -22,14 +24,14 @@ export default function EditProject({ auth, project, school, schools = [], rubri
         thumbnail: null,
         files: [],
         remove_files: [],
+        media: [],
+        remove_media: [],
     });
 
     const [fileList, setFileList] = useState([]);
-    const [existingFiles, setExistingFiles] = useState(() => {
-        const files = Array.isArray(project?.files) ? project.files : [];
-        const images = Array.isArray(project?.images) ? project.images : [];
-        return Array.from(new Set([...files, ...images]));
-    });
+    // المستندات فقط؛ الصور والفيديوهات تُدار في قسم الوسائط
+    const [existingFiles, setExistingFiles] = useState(() => getProjectDocumentFiles(project?.files));
+    const [existingMedia, setExistingMedia] = useState(() => getProjectMediaList(project));
     const [thumbnailPreview, setThumbnailPreview] = useState(null);
     const [dragActive, setDragActive] = useState(false);
     const fileInputRef = useRef(null);
@@ -49,6 +51,8 @@ export default function EditProject({ auth, project, school, schools = [], rubri
                 thumbnail: null,
                 files: [],
                 remove_files: [],
+                media: [],
+                remove_media: [],
             });
         }
     }, [project]);
@@ -150,6 +154,11 @@ export default function EditProject({ auth, project, school, schools = [], rubri
         });
     };
 
+    const removeExistingMedia = (item) => {
+        setExistingMedia(prev => prev.filter(m => m !== item));
+        setData('remove_media', [...(data.remove_media || []), item]);
+    };
+
     const removeExistingFile = (filePath) => {
         setExistingFiles(prev => prev.filter(f => f !== filePath));
         setData('remove_files', [...(data.remove_files || []), filePath]);
@@ -192,7 +201,9 @@ export default function EditProject({ auth, project, school, schools = [], rubri
 
         // إضافة الحقول الأساسية
         formData.append('title', data.title);
+        formData.append('title_ar', data.title_ar || '');
         formData.append('description', data.description);
+        formData.append('description_ar', data.description_ar || '');
         formData.append('category', data.category || 'other');
         formData.append('_method', 'PUT');
 
@@ -224,6 +235,16 @@ export default function EditProject({ auth, project, school, schools = [], rubri
                 formData.append('remove_files[]', filePath);
             });
         }
+
+        // صور وفيديوهات جديدة، وما تم حذفه من الوسائط الحالية
+        (data.media || []).forEach((file) => {
+            if (file instanceof File) {
+                formData.append('media[]', file);
+            }
+        });
+        (data.remove_media || []).forEach((item) => {
+            formData.append('remove_media[]', item);
+        });
 
         // إرسال البيانات باستخدام router.post مع _method: PUT
         router.post(`/teacher/projects/${project.id}`, formData, {
@@ -431,6 +452,15 @@ export default function EditProject({ auth, project, school, schools = [], rubri
                                 {t('teacherProjectsCreatePage.form.createRubricLink')}
                             </Link>
                         </div>
+
+                        {/* صور وفيديوهات المشروع */}
+                        <ProjectMediaUploader
+                            files={data.media}
+                            onChange={(media) => setData('media', media)}
+                            existing={existingMedia}
+                            onRemoveExisting={removeExistingMedia}
+                            error={firstMediaError(errors)}
+                        />
 
                         {/* Existing Files */}
                         {existingFiles.length > 0 && (

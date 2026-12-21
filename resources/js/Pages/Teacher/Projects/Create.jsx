@@ -1,4 +1,6 @@
 import { Head, useForm, router, Link } from '@inertiajs/react';
+import ProjectMediaUploader from '@/Components/Projects/ProjectMediaUploader';
+import { firstMediaError } from '@/utils/projectMedia';
 import AgentAttribution from '../../../Components/Innovation/AgentAttribution';
 import { useState, useRef } from 'react';
 import { FaArrowLeft, FaUpload, FaCloudUploadAlt, FaFile, FaSpinner, FaTrash, FaCheckCircle, FaImage, FaRobot } from 'react-icons/fa';
@@ -25,6 +27,7 @@ export default function CreateProject({ auth, school, schools = [], rubrics = []
         rubric_id: '',
         thumbnail: null,
         files: [],
+        media: [],
         evaluation: {
             innovation: 0,
             technical: 0,
@@ -438,6 +441,13 @@ export default function CreateProject({ auth, school, schools = [], rubrics = []
                                 </Link>
                             </div>
 
+                            {/* صور وفيديوهات المشروع */}
+                            <ProjectMediaUploader
+                                files={data.media}
+                                onChange={(media) => setData('media', media)}
+                                error={firstMediaError(errors)}
+                            />
+
                             {/* File Upload */}
                             <div>
                                 <InputLabel value={t('teacherProjectsCreatePage.form.filesLabel')} className="text-sm font-medium text-gray-700 mb-2" />
@@ -824,7 +834,14 @@ export default function CreateProject({ auth, school, schools = [], rubrics = []
                                     </Link>
                                 </div>
 
-                                {/* File Upload */}
+                                {/* صور وفيديوهات المشروع */}
+                            <ProjectMediaUploader
+                                files={data.media}
+                                onChange={(media) => setData('media', media)}
+                                error={firstMediaError(errors)}
+                            />
+
+                            {/* File Upload */}
                                 <div>
                                         <InputLabel value={t('teacherProjectsCreatePage.form.filesLabel')} className="text-sm font-medium text-gray-700 mb-2" />
                                     <div

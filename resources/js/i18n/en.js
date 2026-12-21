@@ -1,4 +1,22 @@
 export const en = {
+    "projectMedia": {
+        "title": "Project images & videos",
+        "dropHere": "Drag and drop images or videos here",
+        "choose": "Choose images or videos",
+        "hint": "Images up to {imageMb} MB, videos up to {videoMb} MB (MP4, WEBM, MOV)",
+        "existing": "Current media — press ✕ to remove",
+        "newItems": "New media to upload",
+        "image": "Image",
+        "video": "Video",
+        "videosTitle": "Project videos ({count})",
+        "errors": {
+            "typeNotSupported": "File type of {name} is not supported. Only images or videos are allowed",
+            "imageTooLarge": "Image {name} is larger than {maxMb} MB",
+            "videoTooLarge": "Video {name} is larger than {maxMb} MB",
+            "maxFiles": "You can upload up to {max} files at a time",
+            "totalTooLarge": "Total size of new media exceeds {maxMb} MB. Save first, then add the rest from the edit page"
+        }
+    },
     "innovationIndex": {
         "names": {
             "skills": "Skills",

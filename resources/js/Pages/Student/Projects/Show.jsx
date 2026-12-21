@@ -1,4 +1,5 @@
 import { Head, Link, useForm, router } from '@inertiajs/react';
+import ProjectVideoGallery from '@/Components/Projects/ProjectVideoGallery';
 import MobileAppLayout from '@/Layouts/MobileAppLayout';
 import MobileTopBar from '@/Components/Mobile/MobileTopBar';
 import MobileBottomNav from '@/Components/Mobile/MobileBottomNav';
@@ -278,6 +279,11 @@ export default function StudentProjectShow({ auth, project, existingSubmission, 
                         )}
                     </div>
                 )}
+                <ProjectVideoGallery
+                    project={project}
+                    className="mb-3"
+                    titleClassName="mb-2 flex items-center gap-2 text-sm font-bold text-gray-800"
+                />
                 <div className="flex items-start justify-between gap-2 mb-2">
                     <h1 className="text-lg font-extrabold text-gray-900">{displayTitle}</h1>
                     {project.is_ai_generated && (

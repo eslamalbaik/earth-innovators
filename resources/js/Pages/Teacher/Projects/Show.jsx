@@ -1,4 +1,5 @@
 import DashboardLayout from '@/Layouts/DashboardLayout';
+import ProjectVideoGallery from '@/Components/Projects/ProjectVideoGallery';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     FaArrowRight,
@@ -227,6 +228,12 @@ export default function TeacherProjectShow({ project }) {
                             </div>
                         </div>
                     )}
+
+                    <ProjectVideoGallery
+                        project={project}
+                        className="bg-white rounded-xl shadow-lg p-6"
+                        titleClassName="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2"
+                    />
 
                     {project.submissions && project.submissions.length > 0 && (
                         <div className="bg-white rounded-xl shadow-lg p-6">

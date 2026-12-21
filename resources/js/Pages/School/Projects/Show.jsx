@@ -1,4 +1,5 @@
 import DashboardLayout from '@/Layouts/DashboardLayout';
+import ProjectVideoGallery from '@/Components/Projects/ProjectVideoGallery';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     FaCalendar,
@@ -204,6 +205,12 @@ export default function ShowSchoolProject({ project, auth }) {
                                 </div>
                             </div>
                         )}
+
+                        <ProjectVideoGallery
+                            project={project}
+                            className="mb-6"
+                            titleClassName="mb-3 flex items-center gap-2 text-xl font-bold text-gray-900"
+                        />
 
                         {Array.isArray(project.files) && project.files.length > 0 && (
                             <div>

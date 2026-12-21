@@ -1,4 +1,22 @@
 export const ar = {
+    "projectMedia": {
+        "title": "صور وفيديوهات المشروع",
+        "dropHere": "اسحب الصور أو مقاطع الفيديو وأفلتها هنا",
+        "choose": "اختر صوراً أو فيديو",
+        "hint": "صور حتى {imageMb} ميجابايت، وفيديو حتى {videoMb} ميجابايت (MP4, WEBM, MOV)",
+        "existing": "الوسائط الحالية — اضغط ✕ للحذف",
+        "newItems": "وسائط جديدة سيتم رفعها",
+        "image": "صورة",
+        "video": "فيديو",
+        "videosTitle": "فيديوهات المشروع ({count})",
+        "errors": {
+            "typeNotSupported": "نوع الملف {name} غير مدعوم. المسموح: صور أو فيديو فقط",
+            "imageTooLarge": "الصورة {name} أكبر من {maxMb} ميجابايت",
+            "videoTooLarge": "الفيديو {name} أكبر من {maxMb} ميجابايت",
+            "maxFiles": "يمكن رفع {max} ملفاً كحد أقصى في المرة الواحدة",
+            "totalTooLarge": "الحجم الإجمالي للوسائط الجديدة يتجاوز {maxMb} ميجابايت. احفظ أولاً ثم أضف الباقي من صفحة التعديل"
+        }
+    },
     "innovationIndex": {
         "names": {
             "skills": "المهارات",

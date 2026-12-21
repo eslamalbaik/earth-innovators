@@ -4,14 +4,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Project;
+use App\Services\ProjectMediaService;
 use App\Services\ProjectService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class AdminProjectController extends Controller
 {
-    public function __construct(private ProjectService $projectService)
-    {
+    public function __construct(
+        private ProjectService $projectService,
+        private ProjectMediaService $mediaService
+    ) {
     }
 
     /**
@@ -57,6 +60,11 @@ class AdminProjectController extends Controller
                     'status' => $project->status,
                     'category' => $project->category,
                     'curriculum_type' => $project->curriculum_type,
+                    'is_ai_generated' => (bool) $project->is_ai_generated,
+                    // لعرض الصور والفيديوهات الحالية في نافذة التعديل
+                    'thumbnail' => $project->thumbnail,
+                    'images' => $project->images,
+                    'files' => $project->files,
                     'views' => $project->views ?? 0,
                     'likes' => $project->likes ?? 0,
                     'created_at' => $project->created_at->format('Y-m-d'),
@@ -271,8 +279,9 @@ class AdminProjectController extends Controller
             'status' => 'required|in:pending,approved,rejected',
             'files' => 'nullable|array',
             'images' => 'nullable|array',
+            'images.*' => 'string|max:2048',
             'is_ai_generated' => 'nullable|boolean',
-        ], [
+        ] + ProjectMediaService::rules(), ProjectMediaService::messages() + [
             'title.required' => 'عنوان المشروع (بالإنجليزية) مطلوب',
             'title_ar.required' => 'عنوان المشروع (بالعربية) مطلوب',
             'description.required' => 'وصف المشروع (بالإنجليزية) مطلوب',
@@ -289,13 +298,17 @@ class AdminProjectController extends Controller
             $schoolId = $validated['school_id'] ?? null;
         }
 
-        $images = $validated['images'] ?? [];
+        // images هنا روابط نصية فقط (مثل صورة Unsplash المولدة بالذكاء الاصطناعي)؛
+        // الملفات المرفوعة فعلياً تأتي عبر media[].
+        $images = $this->mediaService->normalizeList($validated['images'] ?? []);
+        $hasUploadedImages = collect(ProjectMediaService::uploadsFrom($request, 'media'))
+            ->contains(fn ($file) => str_starts_with((string) $file->getMimeType(), 'image/'));
 
         // AI-generated projects created without running the "توليد بالذكاء
         // الاصطناعي" step (e.g. admin filled fields manually then just
         // ticked is_ai_generated) end up with no cover image. Fetch one
         // best-effort so the project never ships blank.
-        if (empty($images) && ($validated['is_ai_generated'] ?? false)) {
+        if (empty($images) && !$hasUploadedImages && ($validated['is_ai_generated'] ?? false)) {
             $fallbackImage = $this->fetchUnsplashImage($validated['title']);
             if ($fallbackImage) {
                 $images = [$fallbackImage];
@@ -314,11 +327,15 @@ class AdminProjectController extends Controller
             'school_id' => $schoolId,
             'teacher_id' => null,
             'status' => $validated['status'],
-            'files' => $validated['files'] ?? [],
+            'files' => [],
             'images' => $images,
             'approved_by' => $validated['status'] === 'approved' ? auth()->id() : null,
             'approved_at' => $validated['status'] === 'approved' ? now() : null,
         ]);
+
+        // رفع صور وفيديوهات المشروع (يدوياً أو بعد التوليد بالذكاء الاصطناعي)
+        $this->mediaService->apply($project, ProjectMediaService::uploadsFrom($request, 'media'));
+        $project->save();
 
         if ($validated['status'] === 'approved') {
             \App\Jobs\SendNewProjectNotification::dispatch($project);
@@ -444,8 +461,9 @@ class AdminProjectController extends Controller
             'status' => 'required|in:pending,approved,rejected',
             'files' => 'nullable|array',
             'images' => 'nullable|array',
+            'images.*' => 'string|max:2048',
             'is_ai_generated' => 'nullable|boolean',
-        ], [
+        ] + ProjectMediaService::rules(), ProjectMediaService::messages() + [
             'title.required' => 'عنوان المشروع (بالإنجليزية) مطلوب',
             'title_ar.required' => 'عنوان المشروع (بالعربية) مطلوب',
             'description.required' => 'وصف المشروع (بالإنجليزية) مطلوب',
@@ -462,16 +480,22 @@ class AdminProjectController extends Controller
             $schoolId = $validated['school_id'] ?? null;
         }
 
-        // Keep the existing images unless the request explicitly sends a
-        // replacement — an empty payload here previously wiped them out.
-        $images = $validated['images'] ?? $project->getRawOriginal('images');
-        $images = is_string($images) ? (json_decode($images, true) ?? []) : ($images ?? []);
         $isAiGenerated = $validated['is_ai_generated'] ?? $project->is_ai_generated;
 
-        if (empty($images) && $isAiGenerated) {
+        // الصور والفيديوهات الحالية تبقى كما هي؛ لا يُحذف إلا ما يُرسل صراحةً في
+        // remove_media[]، ويُضاف ما يُرفع في media[]. (سابقاً كانت مصفوفة فارغة
+        // من الواجهة تمسح الصور والملفات بالكامل.)
+        $this->mediaService->apply(
+            $project,
+            ProjectMediaService::uploadsFrom($request, 'media'),
+            $validated['remove_media'] ?? []
+        );
+
+        if (empty($this->mediaService->rawList($project, 'images')) && $isAiGenerated) {
             $fallbackImage = $this->fetchUnsplashImage($validated['title']);
             if ($fallbackImage) {
-                $images = [$fallbackImage];
+                $project->images = [$fallbackImage];
+                $project->thumbnail = $fallbackImage;
             }
         }
 
@@ -486,8 +510,6 @@ class AdminProjectController extends Controller
             'school_id' => $schoolId,
             'teacher_id' => null,
             'status' => $validated['status'],
-            'files' => $validated['files'] ?? [],
-            'images' => $images,
         ];
 
         $wasApproved = $project->status === 'approved';
