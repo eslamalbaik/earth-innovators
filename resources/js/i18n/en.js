@@ -1,5 +1,10 @@
 export const en = {
     "projectMedia": {
+        "linkLabel": "Or add a video link (YouTube, Vimeo or a direct video file link)",
+        "addLink": "Add",
+        "linkHint": "Paste the link and press Add. You can add more than one link",
+        "newLinks": "New video links",
+        "videoLink": "Video link",
         "title": "Project images & videos",
         "dropHere": "Drag and drop images or videos here",
         "choose": "Choose images or videos",
@@ -13,6 +18,8 @@ export const en = {
             "typeNotSupported": "File type of {name} is not supported. Only images or videos are allowed",
             "imageTooLarge": "Image {name} is larger than {maxMb} MB",
             "videoTooLarge": "Video {name} is larger than {maxMb} MB",
+            "invalidLink": "Invalid link. Use a YouTube or Vimeo link, or a direct https link to a video file",
+            "maxLinks": "You can add up to {max} links at a time",
             "maxFiles": "You can upload up to {max} files at a time",
             "totalTooLarge": "Total size of new media exceeds {maxMb} MB. Save first, then add the rest from the edit page"
         }

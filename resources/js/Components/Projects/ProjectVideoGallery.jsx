@@ -1,6 +1,6 @@
 import { FaVideo } from 'react-icons/fa';
 import { useTranslation } from '@/i18n';
-import { getProjectVideos } from '@/utils/projectMedia';
+import { getProjectVideos, getVideoEmbedUrl } from '@/utils/projectMedia';
 
 /**
  * يعرض فيديوهات المشروع (المخزنة في files) بمشغّل فيديو.
@@ -20,7 +20,17 @@ export default function ProjectVideoGallery({ project, className = '', titleClas
                 {t('projectMedia.videosTitle', { count: videos.length })}
             </h3>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {videos.map((src) => (
+                {videos.map((src) => getVideoEmbedUrl(src) ? (
+                    <iframe
+                        key={src}
+                        src={getVideoEmbedUrl(src)}
+                        title={t('projectMedia.videoLink')}
+                        loading="lazy"
+                        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="w-full rounded-lg border border-gray-200 bg-black aspect-video"
+                    />
+                ) : (
                     <video
                         key={src}
                         src={src}

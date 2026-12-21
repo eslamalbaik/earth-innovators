@@ -334,7 +334,7 @@ class AdminProjectController extends Controller
         ]);
 
         // رفع صور وفيديوهات المشروع (يدوياً أو بعد التوليد بالذكاء الاصطناعي)
-        $this->mediaService->apply($project, ProjectMediaService::uploadsFrom($request, 'media'));
+        $this->mediaService->apply($project, ProjectMediaService::uploadsFrom($request, 'media'), [], $validated['media_links'] ?? []);
         $project->save();
 
         if ($validated['status'] === 'approved') {
@@ -488,7 +488,8 @@ class AdminProjectController extends Controller
         $this->mediaService->apply(
             $project,
             ProjectMediaService::uploadsFrom($request, 'media'),
-            $validated['remove_media'] ?? []
+            $validated['remove_media'] ?? [],
+            $validated['media_links'] ?? []
         );
 
         if (empty($this->mediaService->rawList($project, 'images')) && $isAiGenerated) {

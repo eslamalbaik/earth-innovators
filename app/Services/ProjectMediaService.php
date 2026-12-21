@@ -63,6 +63,9 @@ class ProjectMediaService
             ],
             'remove_media' => 'nullable|array',
             'remove_media.*' => 'string|max:2048',
+            // روابط فيديو خارجية (YouTube / Vimeo / رابط مباشر لملف فيديو)
+            'media_links' => 'nullable|array|max:10',
+            'media_links.*' => 'url:http,https|max:2048',
         ];
     }
 
@@ -72,6 +75,8 @@ class ProjectMediaService
             'media.max' => 'لا يمكن رفع أكثر من ' . self::MAX_FILES_PER_REQUEST . ' ملف وسائط في المرة الواحدة.',
             'media.*.mimetypes' => 'نوع الملف غير مدعوم. المسموح: صور (JPG, PNG, GIF, WEBP) وفيديو (MP4, WEBM, MOV, AVI, MKV).',
             'media.*.max' => 'حجم الفيديو يجب ألا يتجاوز 50 ميجابايت.',
+            'media_links.max' => 'لا يمكن إضافة أكثر من 10 روابط فيديو في المرة الواحدة.',
+            'media_links.*.url' => 'رابط الفيديو غير صالح. يجب أن يبدأ بـ http أو https.',
         ];
     }
 
@@ -80,8 +85,9 @@ class ProjectMediaService
      *
      * @param  array<int, UploadedFile|null>  $uploads  ملفات جديدة (أي نوع؛ تُصنَّف حسب النوع)
      * @param  array<int, string>  $remove  مسارات أو روابط عناصر موجودة لحذفها
+     * @param  array<int, string>  $links  روابط فيديو خارجية تُضاف إلى files كما هي
      */
-    public function apply(Project $project, array $uploads = [], array $remove = []): void
+    public function apply(Project $project, array $uploads = [], array $remove = [], array $links = []): void
     {
         $images = $this->rawList($project, 'images');
         $files = $this->rawList($project, 'files');
@@ -127,6 +133,14 @@ class ProjectMediaService
                 $files[] = $file->store('projects/videos', 'public');
             } else {
                 $files[] = $file->store('projects/files', 'public');
+            }
+        }
+
+        // 3) روابط الفيديو الخارجية
+        foreach ($links as $link) {
+            $link = is_string($link) ? trim($link) : '';
+            if ($link !== '' && preg_match('#^https?://#i', $link)) {
+                $files[] = $link;
             }
         }
 

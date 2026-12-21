@@ -28,9 +28,54 @@ const extensionOf = (value) => {
     return last.includes('.') ? last.split('.').pop().toLowerCase() : '';
 };
 
+const parseUrl = (value) => {
+    try {
+        return new URL(value);
+    } catch {
+        return null;
+    }
+};
+
+/**
+ * رابط تضمين آمن لفيديوهات YouTube / Vimeo (يُبنى من معرّف الفيديو فقط، لا من الرابط الخام).
+ * يرجع null لأي رابط آخر.
+ */
+export const getVideoEmbedUrl = (value) => {
+    if (!value || typeof value !== 'string') return null;
+    const url = parseUrl(value.trim());
+    if (!url || !/^https?:$/.test(url.protocol)) return null;
+
+    const host = url.hostname.replace(/^www\.|^m\./, '');
+    let id = null;
+
+    if (host === 'youtu.be') {
+        id = url.pathname.slice(1).split('/')[0];
+    } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+        if (url.pathname === '/watch') {
+            id = url.searchParams.get('v');
+        } else {
+            const match = url.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?#]+)/);
+            id = match ? match[1] : null;
+        }
+        if (id && /^[\w-]{6,20}$/.test(id)) {
+            return `https://www.youtube-nocookie.com/embed/${id}`;
+        }
+        return null;
+    } else if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+        const match = url.pathname.match(/(\d{5,12})/);
+        return match ? `https://player.vimeo.com/video/${match[1]}` : null;
+    }
+
+    return id && /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+};
+
+export const isExternalVideoLink = (value) => getVideoEmbedUrl(value) !== null;
+
 export const isVideoPath = (value) => {
     if (!value || typeof value !== 'string') return false;
-    return VIDEO_EXTENSIONS.includes(extensionOf(value)) || value.includes('/projects/videos/');
+    return VIDEO_EXTENSIONS.includes(extensionOf(value))
+        || value.includes('/projects/videos/')
+        || isExternalVideoLink(value);
 };
 
 export const isImagePath = (value) => {
@@ -56,7 +101,8 @@ export const getProjectMediaList = (project) => {
 
 export const getProjectVideos = (project) => {
     const files = Array.isArray(project?.files) ? project.files : [];
-    return Array.from(new Set(files.filter((file) => isVideoPath(file)))).map((file) => getStorageUrl(file, file));
+    return Array.from(new Set(files.filter((file) => isVideoPath(file))))
+        .map((file) => (isExternalVideoLink(file) ? file : getStorageUrl(file, file)));
 };
 
 /**
@@ -70,6 +116,6 @@ export const getProjectDocumentFiles = (files) =>
  */
 export const firstMediaError = (errors) => {
     if (!errors) return undefined;
-    const key = Object.keys(errors).find((name) => name === 'media' || name.startsWith('media.') || name.startsWith('remove_media'));
+    const key = Object.keys(errors).find((name) => name === 'media' || name.startsWith('media.') || name.startsWith('media_links') || name.startsWith('remove_media'));
     return key ? errors[key] : undefined;
 };

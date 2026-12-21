@@ -265,7 +265,7 @@ class SchoolProjectController extends Controller
         $project->images = $images;
 
         // صور وفيديوهات المشروع (متاحة في الإنشاء اليدوي وبالذكاء الاصطناعي)
-        $this->mediaService->apply($project, ProjectMediaService::uploadsFrom($request, 'media'));
+        $this->mediaService->apply($project, ProjectMediaService::uploadsFrom($request, 'media'), [], $validated['media_links'] ?? []);
 
         $project->save();
 
@@ -539,7 +539,8 @@ class SchoolProjectController extends Controller
         $this->mediaService->apply(
             $project,
             ProjectMediaService::uploadsFrom($request, 'files', 'images', 'media'),
-            $toRemove
+            $toRemove,
+            $validated['media_links'] ?? []
         );
 
         $rawThumbnail = $project->getAttributes()['thumbnail'] ?? null;

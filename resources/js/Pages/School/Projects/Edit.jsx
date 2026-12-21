@@ -62,6 +62,7 @@ export default function EditSchoolProject({ auth, project }) {
         remove_project_document: false,
         files: [],
         media: [],
+        media_links: [],
         remove_media: [],
         report: project?.report || '',
     });
@@ -200,6 +201,9 @@ export default function EditSchoolProject({ auth, project }) {
 
         (data.remove_media || []).forEach((item) => {
             formData.append('remove_media[]', item);
+        });
+        (data.media_links || []).forEach((link) => {
+            formData.append('media_links[]', link);
         });
 
         data.files.forEach((file) => {
@@ -433,6 +437,8 @@ export default function EditSchoolProject({ auth, project }) {
                         <ProjectMediaUploader
                             files={data.media}
                             onChange={(media) => setData('media', media)}
+                            links={data.media_links}
+                            onLinksChange={(links) => setData('media_links', links)}
                             existing={existingMedia}
                             onRemoveExisting={removeExistingMedia}
                             error={firstMediaError(errors)}
