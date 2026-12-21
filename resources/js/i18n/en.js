@@ -965,7 +965,8 @@ export const en = {
         "currentLevel": "Current level"
     },
     "footer": {
-        "copyright": "All Rights Reserved - Innovators Legacy",
+        "copyright": "All rights reserved © {year} AWJ Culture & Arts Publishing.",
+        "copyrightNotice": "No part of this content may be copied, republished, distributed or exploited, in whole or in part, without the prior written consent of the Foundation, with due regard to the intellectual property rights of authors and rights holders.",
         "privacy": "Privacy Policy",
         "terms": "Terms & Conditions",
         "aiEthics": "AI Ethics Policy",

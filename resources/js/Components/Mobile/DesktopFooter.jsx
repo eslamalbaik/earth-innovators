@@ -191,8 +191,9 @@ export default function DesktopFooter({ auth }) {
 
                 <div className="border-t border-white/20 pt-4">
                     <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-                        <div className="text-sm text-white/80">
-                            {t('footer.copyright')} © {new Date().getFullYear()}
+                        <div className="max-w-3xl text-center text-sm text-white/80 md:text-start">
+                            <p>{t('footer.copyright', { year: new Date().getFullYear() })}</p>
+                            <p className="mt-1 text-xs leading-relaxed text-white/70">{t('footer.copyrightNotice')}</p>
                         </div>
                         <div className="flex items-center gap-6">
                             <Link href="/privacy" className="text-sm text-white/80 transition hover:text-white">
