@@ -109,11 +109,10 @@ jobs:
           DEPLOY_ENABLED: ${{ vars.DEPLOY_ENABLED }}
         run: |
           echo "DEPLOY_ENABLED=[${DEPLOY_ENABLED}] (length ${#DEPLOY_ENABLED})"
-          if [ "$DEPLOY_ENABLED" = "true" ]; then
-            echo "Deploy over SSH WILL run."
+          if [ "$DEPLOY_ENABLED" = "false" ]; then
+            echo "Deploy over SSH will be SKIPPED: DEPLOY_ENABLED is false (deploys paused)."
           else
-            echo "Deploy over SSH will be SKIPPED: set the repository variable DEPLOY_ENABLED to exactly: true"
-            echo "(Settings -> Secrets and variables -> Actions -> Variables tab, not Secrets, not an Environment)"
+            echo "Deploy over SSH WILL run. To pause deploys, set the repository variable DEPLOY_ENABLED to: false"
           fi
 
       - name: Probe SSH connectivity
@@ -153,13 +152,13 @@ jobs:
             echo "--- pending migrations (not applied) ---"
             php artisan migrate:status 2>/dev/null | grep -ci pending || echo "0 (or status unavailable)"
 
-      # Disabled by default. This runs composer/npm installs and, critically,
-      # `php artisan migrate --force`, which applies every pending migration to
-      # the production database without prompting. Set the repository variable
-      # DEPLOY_ENABLED to "true" only once the read-only check above looks right
-      # and the pending-migration backlog has been reviewed.
+      # Runs `php artisan migrate --force`, which applies every pending
+      # migration to the production database without prompting. Enabled by
+      # default; set the repository variable DEPLOY_ENABLED to "false" to pause.
       - name: Deploy over SSH
-        if: vars.DEPLOY_ENABLED == 'true'
+        # On by default: every push to main deploys. To pause deploys, set the
+        # repository variable DEPLOY_ENABLED to: false
+        if: vars.DEPLOY_ENABLED != 'false'
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SSH_HOST }}
