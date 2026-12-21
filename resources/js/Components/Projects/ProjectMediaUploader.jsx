@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FaCloudUploadAlt, FaImage, FaTimes, FaVideo } from 'react-icons/fa';
+import { FaCloudUploadAlt, FaImage, FaLink, FaPlus, FaTimes, FaVideo } from 'react-icons/fa';
 import InputError from '@/Components/InputError';
 import { useToast } from '@/Contexts/ToastContext';
 import { useTranslation } from '@/i18n';
@@ -11,9 +11,12 @@ import {
     PROJECT_MEDIA_TOTAL_MAX_BYTES,
     PROJECT_VIDEO_MAX_BYTES,
     PROJECT_VIDEO_TYPES,
+    getVideoEmbedUrl,
     isVideoFile,
     isVideoPath,
 } from '@/utils/projectMedia';
+
+const MAX_LINKS = 10;
 
 /**
  * رفع وإدارة صور وفيديوهات المشروع (مشترك بين المعلم والمدرسة والأدمن،
@@ -26,6 +29,8 @@ import {
 export default function ProjectMediaUploader({
     files = [],
     onChange,
+    links = [],
+    onLinksChange,
     existing = [],
     onRemoveExisting,
     error,
@@ -36,6 +41,7 @@ export default function ProjectMediaUploader({
     const { showError } = useToast();
     const inputRef = useRef(null);
     const [dragActive, setDragActive] = useState(false);
+    const [linkInput, setLinkInput] = useState('');
 
     // معاينات للملفات الجديدة (تُحرَّر عند الإزالة أو إلغاء التركيب)
     const previews = useMemo(
@@ -91,6 +97,36 @@ export default function ProjectMediaUploader({
         }
     };
 
+    const addLink = () => {
+        const value = linkInput.trim();
+        if (!value) return;
+
+        let parsed = null;
+        try {
+            parsed = new URL(value);
+        } catch {
+            parsed = null;
+        }
+
+        if (!parsed || !/^https?:$/.test(parsed.protocol) || !isVideoPath(value)) {
+            showError(t('projectMedia.errors.invalidLink'));
+            return;
+        }
+
+        if (links.includes(value) || existing.includes(value)) {
+            setLinkInput('');
+            return;
+        }
+
+        if (links.length >= MAX_LINKS) {
+            showError(t('projectMedia.errors.maxLinks', { max: MAX_LINKS }));
+            return;
+        }
+
+        onLinksChange?.([...links, value]);
+        setLinkInput('');
+    };
+
     const removeNew = (index) => {
         onChange?.(files.filter((_, i) => i !== index));
     };
@@ -114,7 +150,16 @@ export default function ProjectMediaUploader({
 
     const renderTile = ({ key, src, isVideo, onRemove, badge }) => (
         <div key={key} className="group relative overflow-hidden rounded-lg border border-gray-200 bg-gray-100 aspect-video">
-            {isVideo ? (
+            {isVideo && getVideoEmbedUrl(src) ? (
+                <iframe
+                    src={getVideoEmbedUrl(src)}
+                    title={badge}
+                    className="h-full w-full"
+                    loading="lazy"
+                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                />
+            ) : isVideo ? (
                 <video src={src} className="h-full w-full object-cover" muted playsInline preload="metadata" controls />
             ) : (
                 <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
@@ -178,6 +223,38 @@ export default function ProjectMediaUploader({
                 />
             </div>
 
+            {onLinksChange && (
+                <div className="mt-3">
+                    <label className="mb-1 flex items-center gap-2 text-xs font-semibold text-gray-600">
+                        <FaLink /> {t('projectMedia.linkLabel')}
+                    </label>
+                    <div className="flex gap-2">
+                        <input
+                            type="url"
+                            dir="ltr"
+                            value={linkInput}
+                            onChange={(event) => setLinkInput(event.target.value)}
+                            onKeyDown={(event) => {
+                                if (event.key === 'Enter') {
+                                    event.preventDefault();
+                                    addLink();
+                                }
+                            }}
+                            placeholder="https://www.youtube.com/watch?v=..."
+                            className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#A3C042] focus:ring-[#A3C042]"
+                        />
+                        <button
+                            type="button"
+                            onClick={addLink}
+                            className="inline-flex items-center gap-1 rounded-lg bg-gray-800 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-700"
+                        >
+                            <FaPlus className="text-xs" /> {t('projectMedia.addLink')}
+                        </button>
+                    </div>
+                    <p className="mt-1 text-xs text-gray-500">{t('projectMedia.linkHint')}</p>
+                </div>
+            )}
+
             {existing.length > 0 && (
                 <div className="mt-4">
                     <p className="mb-2 text-xs font-semibold text-gray-500">{t('projectMedia.existing')}</p>
@@ -206,6 +283,23 @@ export default function ProjectMediaUploader({
                                 isVideo: item.isVideo,
                                 onRemove: () => removeNew(index),
                                 badge: `${(item.file.size / 1024 / 1024).toFixed(1)} MB`,
+                            }),
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {links.length > 0 && (
+                <div className="mt-4">
+                    <p className="mb-2 text-xs font-semibold text-gray-500">{t('projectMedia.newLinks')}</p>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                        {links.map((link) =>
+                            renderTile({
+                                key: `link-${link}`,
+                                src: link,
+                                isVideo: true,
+                                onRemove: () => onLinksChange?.(links.filter((item) => item !== link)),
+                                badge: t('projectMedia.videoLink'),
                             }),
                         )}
                     </div>

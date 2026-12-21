@@ -256,4 +256,64 @@ class ProjectMediaUploadTest extends TestCase
 
         $this->assertSame(0, Project::count());
     }
+
+    public function test_admin_can_add_and_remove_video_links(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $base = [
+            'title' => 'Link Project',
+            'title_ar' => 'مشروع رابط',
+            'description' => 'D',
+            'description_ar' => 'و',
+            'category' => 'technology',
+            'status' => 'approved',
+            'for_all_schools' => '1',
+        ];
+
+        $this->actingAs($admin)
+            ->post('/admin/projects', $base + [
+                'media_links' => ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $project = Project::firstOrFail();
+        $this->assertSame(['https://www.youtube.com/watch?v=dQw4w9WgXcQ'], $this->rawList($project, 'files'));
+
+        $this->actingAs($admin)
+            ->post("/admin/projects/{$project->id}", $base + [
+                '_method' => 'put',
+                'remove_media' => ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
+                'media_links' => ['https://vimeo.com/123456789'],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(['https://vimeo.com/123456789'], $this->rawList($project, 'files'));
+    }
+
+    public function test_teacher_can_add_video_link_and_invalid_link_is_rejected(): void
+    {
+        Storage::fake('public');
+        [$school, $teacherUser] = $this->makeTeacher();
+        $payload = [
+            'title' => 'Teacher Link',
+            'title_ar' => 'رابط معلم',
+            'description' => 'D',
+            'description_ar' => 'و',
+            'category' => 'science',
+            'school_id' => $school->id,
+            'thumbnail' => UploadedFile::fake()->image('cover.jpg'),
+        ];
+
+        $this->actingAs($teacherUser)
+            ->post('/teacher/projects', $payload + ['media_links' => ['javascript:alert(1)']])
+            ->assertSessionHasErrors('media_links.0');
+        $this->assertSame(0, Project::count());
+
+        $this->actingAs($teacherUser)
+            ->post('/teacher/projects', $payload + ['media_links' => ['https://youtu.be/dQw4w9WgXcQ']])
+            ->assertSessionHasNoErrors();
+
+        $this->assertContains('https://youtu.be/dQw4w9WgXcQ', $this->rawList(Project::firstOrFail(), 'files'));
+    }
 }

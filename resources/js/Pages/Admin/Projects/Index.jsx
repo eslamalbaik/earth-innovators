@@ -57,6 +57,7 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
         for_all_schools: false,
         status: 'pending',
         media: [],
+        media_links: [],
         remove_media: [],
     });
 
@@ -73,6 +74,7 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
         files: [],
         images: [],
         media: [],
+        media_links: [],
         is_ai_generated: false,
     });
 
@@ -116,6 +118,7 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
                     status: project.status || 'pending',
                     _method: 'put',
                     media: [],
+                    media_links: [],
                     remove_media: [],
                 });
                 setEditExistingMedia(getProjectMediaList(project));
@@ -139,6 +142,7 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
                 status: data.project.status || 'pending',
                 _method: 'put',
                 media: [],
+                media_links: [],
                 remove_media: [],
             });
             setEditExistingMedia(getProjectMediaList(data.project));
@@ -732,6 +736,8 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
                             <ProjectMediaUploader
                                 files={editData.media}
                                 onChange={(media) => setEditData('media', media)}
+                                links={editData.media_links}
+                                onLinksChange={(links) => setEditData('media_links', links)}
                                 existing={editExistingMedia}
                                 onRemoveExisting={(item) => {
                                     setEditExistingMedia((prev) => prev.filter((media) => media !== item));
@@ -1034,6 +1040,8 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
                             <ProjectMediaUploader
                                 files={createData.media}
                                 onChange={(media) => setCreateData('media', media)}
+                                links={createData.media_links}
+                                onLinksChange={(links) => setCreateData('media_links', links)}
                                 existing={createData.images || []}
                                 onRemoveExisting={(item) => {
                                     setCreateData('images', (createData.images || []).filter((image) => image !== item));

@@ -28,6 +28,7 @@ export default function CreateProject({ auth, school, schools = [], rubrics = []
         thumbnail: null,
         files: [],
         media: [],
+        media_links: [],
         evaluation: {
             innovation: 0,
             technical: 0,
@@ -445,6 +446,8 @@ export default function CreateProject({ auth, school, schools = [], rubrics = []
                             <ProjectMediaUploader
                                 files={data.media}
                                 onChange={(media) => setData('media', media)}
+                                links={data.media_links}
+                                onLinksChange={(links) => setData('media_links', links)}
                                 error={firstMediaError(errors)}
                             />
 
@@ -838,6 +841,8 @@ export default function CreateProject({ auth, school, schools = [], rubrics = []
                             <ProjectMediaUploader
                                 files={data.media}
                                 onChange={(media) => setData('media', media)}
+                                links={data.media_links}
+                                onLinksChange={(links) => setData('media_links', links)}
                                 error={firstMediaError(errors)}
                             />
 

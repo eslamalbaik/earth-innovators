@@ -27,6 +27,7 @@ export default function CreateSchoolProject({ auth }) {
         files: [],
         images: [],
         media: [],
+        media_links: [],
         report: '',
     });
 
@@ -538,6 +539,8 @@ export default function CreateSchoolProject({ auth }) {
                         <ProjectMediaUploader
                             files={data.media}
                             onChange={(media) => setData('media', media)}
+                            links={data.media_links}
+                            onLinksChange={(links) => setData('media_links', links)}
                             error={firstMediaError(errors)}
                         />
 

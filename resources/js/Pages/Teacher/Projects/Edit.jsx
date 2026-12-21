@@ -25,6 +25,7 @@ export default function EditProject({ auth, project, school, schools = [], rubri
         files: [],
         remove_files: [],
         media: [],
+        media_links: [],
         remove_media: [],
     });
 
@@ -52,6 +53,7 @@ export default function EditProject({ auth, project, school, schools = [], rubri
                 files: [],
                 remove_files: [],
                 media: [],
+                media_links: [],
                 remove_media: [],
             });
         }
@@ -244,6 +246,9 @@ export default function EditProject({ auth, project, school, schools = [], rubri
         });
         (data.remove_media || []).forEach((item) => {
             formData.append('remove_media[]', item);
+        });
+        (data.media_links || []).forEach((link) => {
+            formData.append('media_links[]', link);
         });
 
         // إرسال البيانات باستخدام router.post مع _method: PUT
@@ -457,6 +462,8 @@ export default function EditProject({ auth, project, school, schools = [], rubri
                         <ProjectMediaUploader
                             files={data.media}
                             onChange={(media) => setData('media', media)}
+                            links={data.media_links}
+                            onLinksChange={(links) => setData('media_links', links)}
                             existing={existingMedia}
                             onRemoveExisting={removeExistingMedia}
                             error={firstMediaError(errors)}
