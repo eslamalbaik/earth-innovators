@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Models\Rubric;
 use App\Models\Teacher;
 use App\Models\User;
+use App\Services\ProjectMediaService;
 use App\Services\ProjectService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +17,8 @@ use Inertia\Inertia;
 class TeacherProjectController extends Controller
 {
     public function __construct(
-        private ProjectService $projectService
+        private ProjectService $projectService,
+        private ProjectMediaService $mediaService
     ) {}
     /**
      * عرض قائمة المشاريع المرسلة من المعلم
@@ -192,7 +194,7 @@ class TeacherProjectController extends Controller
             'thumbnail' => 'required|image|max:5120',
             'project_document' => 'nullable|file|max:10240|mimes:pdf,doc,docx',
             'evaluation' => 'nullable|array',
-        ], [
+        ] + ProjectMediaService::rules(), [
             'title.required' => 'عنوان المشروع (بالإنجليزية) مطلوب',
             'title_ar.required' => 'عنوان المشروع (بالعربية) مطلوب',
             'description.required' => 'وصف المشروع (بالإنجليزية) مطلوب',
@@ -204,7 +206,7 @@ class TeacherProjectController extends Controller
             'thumbnail.required' => 'صورة الغلاف مطلوبة',
             'thumbnail.image' => 'الملف يجب أن يكون صورة',
             'thumbnail.max' => 'حجم صورة الغلاف يجب ألا يتجاوز 5 ميجابايت',
-        ]);
+        ] + ProjectMediaService::messages());
 
         // الحصول على school_id من الطلب أو من المستخدم
         $schoolId = $validated['school_id'] ?? $user->school_id;
@@ -295,6 +297,9 @@ class TeacherProjectController extends Controller
         // تعيين الملفات والصور (حتى لو كانت فارغة)
         $project->files = $uploadedFiles;
         $project->images = $uploadedImages;
+
+        // صور وفيديوهات المشروع (متاحة في الإنشاء اليدوي وبالذكاء الاصطناعي)
+        $this->mediaService->apply($project, ProjectMediaService::uploadsFrom($request, 'media'));
 
         $project->save();
 
@@ -549,7 +554,7 @@ class TeacherProjectController extends Controller
             'remove_files' => 'nullable|array',
             'remove_files.*' => 'string',
             'evaluation' => 'nullable|array',
-        ], [
+        ] + ProjectMediaService::rules(), [
             'title.required' => 'عنوان المشروع (بالإنجليزية) مطلوب',
             'title_ar.required' => 'عنوان المشروع (بالعربية) مطلوب',
             'description.required' => 'وصف المشروع (بالإنجليزية) مطلوب',
@@ -561,7 +566,7 @@ class TeacherProjectController extends Controller
             'thumbnail.required' => 'صورة الغلاف مطلوبة عند تحديث المشروع',
             'thumbnail.image' => 'الملف يجب أن يكون صورة',
             'thumbnail.max' => 'حجم صورة الغلاف يجب ألا يتجاوز 5 ميجابايت',
-        ]);
+        ] + ProjectMediaService::messages());
 
         // الحصول على school_id من الطلب أو من المستخدم
         $schoolId = $validated['school_id'] ?? $user->school_id;
@@ -579,81 +584,30 @@ class TeacherProjectController extends Controller
             }
         }
 
-        // حذف الملفات المحددة للحذف
-        if (!empty($validated['remove_files'])) {
-            $currentFiles = $project->files ?? [];
-            foreach ($validated['remove_files'] as $fileToRemove) {
-                if (in_array($fileToRemove, $currentFiles)) {
-                    Storage::disk('public')->delete($fileToRemove);
-                    $currentFiles = array_values(array_diff($currentFiles, [$fileToRemove]));
-                }
-            }
-            $project->files = $currentFiles;
-        }
-
-        // رفع الملفات الجديدة
-        $uploadedFiles = $project->files ?? [];
-        $uploadedImages = $project->images ?? [];
-        $files = $request->file('files');
-        $firstImagePath = null;
-        $firstDocumentPath = null;
-        
-        // التأكد من أن files هو array
-        if (!is_array($files)) {
-            $files = [$files];
-        }
-        
-        if ($request->hasFile('files')) {
-            foreach ($files as $file) {
-                if ($file && $file->isValid()) {
-                    // تحديد نوع الملف (صورة أو فيديو أو PDF)
-                    $mimeType = $file->getMimeType();
-                    if (str_starts_with($mimeType, 'image/')) {
-                        $path = $file->store('projects/images', 'public');
-                        if (!$firstImagePath) {
-                            $firstImagePath = $path;
-                        }
-                        $uploadedImages[] = $path;
-                    } elseif (str_starts_with($mimeType, 'video/')) {
-                        $path = $file->store('projects/videos', 'public');
-                    } else {
-                        $path = $file->store('projects/files', 'public');
-                        if (!$firstDocumentPath) {
-                            $firstDocumentPath = $path;
-                        }
-                    }
-                    $uploadedFiles[] = $path;
-                }
-            }
-        }
+        // حذف العناصر المحددة (صور/فيديو/ملفات) ورفع الجديدة.
+        // نتعامل مع القيم الخام للأعمدة عبر ProjectMediaService حتى لا تُحفظ
+        // روابط /media/ المطلقة القادمة من الـ accessors بدلاً من المسارات.
+        $this->mediaService->apply(
+            $project,
+            ProjectMediaService::uploadsFrom($request, 'files', 'media'),
+            array_merge($validated['remove_files'] ?? [], $validated['remove_media'] ?? [])
+        );
 
         // رفع thumbnail جديد
         if ($request->hasFile('thumbnail')) {
-            if ($project->thumbnail) {
-                Storage::disk('public')->delete($project->thumbnail);
-            }
-            $project->thumbnail = $request->file('thumbnail')->store('projects/thumbnails', 'public');
-            // إضافة thumbnail إلى قائمة الصور إذا لم يكن موجوداً
-            if (!in_array($project->thumbnail, $uploadedImages)) {
-                $uploadedImages[] = $project->thumbnail;
-            }
-        } elseif ($firstImagePath && !$project->thumbnail) {
-            $project->thumbnail = $firstImagePath;
+            $this->mediaService->replaceThumbnail($project, $request->file('thumbnail'));
         }
 
         // رفع project_document جديد
         if ($request->hasFile('project_document')) {
-            if ($project->project_document) {
-                Storage::disk('public')->delete($project->project_document);
+            $oldDocument = $project->getRawOriginal('project_document');
+            if ($oldDocument && str_starts_with($oldDocument, 'projects/documents/')) {
+                Storage::disk('public')->delete($oldDocument);
             }
             $project->project_document = $request->file('project_document')->store('projects/documents', 'public');
-        } elseif ($firstDocumentPath && !$project->project_document) {
-            $project->project_document = $firstDocumentPath;
+        } else {
+            $this->mediaService->fillDocumentFallback($project);
         }
-
-        // تحديث الملفات والصور
-        $project->files = $uploadedFiles;
-        $project->images = $uploadedImages;
 
         // تحديث بيانات المشروع
         $project->update([

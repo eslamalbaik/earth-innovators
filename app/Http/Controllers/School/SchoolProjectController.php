@@ -5,6 +5,7 @@ namespace App\Http\Controllers\School;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\ProjectMediaService;
 use App\Services\ProjectService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +16,8 @@ use Inertia\Inertia;
 class SchoolProjectController extends Controller
 {
     public function __construct(
-        private ProjectService $projectService
+        private ProjectService $projectService,
+        private ProjectMediaService $mediaService
     ) {}
     // عرض المشاريع المعلقة للمراجعة
     public function pending(Request $request)
@@ -188,7 +190,7 @@ class SchoolProjectController extends Controller
             'thumbnail' => 'required|image|max:5120',
             'project_document' => 'nullable|file|max:10240|mimes:pdf,doc,docx',
             'report' => 'nullable|string',
-        ]);
+        ] + ProjectMediaService::rules(), ProjectMediaService::messages());
 
         $school = Auth::user();
 
@@ -261,6 +263,9 @@ class SchoolProjectController extends Controller
         // تعيين الملفات والصور (حتى لو كانت فارغة)
         $project->files = $files;
         $project->images = $images;
+
+        // صور وفيديوهات المشروع (متاحة في الإنشاء اليدوي وبالذكاء الاصطناعي)
+        $this->mediaService->apply($project, ProjectMediaService::uploadsFrom($request, 'media'));
 
         $project->save();
 
@@ -507,7 +512,7 @@ class SchoolProjectController extends Controller
             'existing_files.*' => 'string',
             'existing_images' => 'nullable|array',
             'existing_images.*' => 'string',
-        ]);
+        ] + ProjectMediaService::rules(), ProjectMediaService::messages());
 
         $project->update([
             'title' => $validated['title'],
@@ -518,94 +523,54 @@ class SchoolProjectController extends Controller
             'report' => $validated['report'] ?? null,
         ]);
 
-        // تحديث الملفات - دمج الملفات المتبقية مع الجديدة
-        $allFiles = [];
-
-        // إضافة الملفات المتبقية
-        if ($request->has('existing_files') && is_array($request->existing_files)) {
-            $allFiles = array_merge($allFiles, $request->existing_files);
+        // العناصر المطلوب حذفها: صراحةً عبر remove_media[]، أو (للتوافق مع
+        // الواجهات القديمة) أي ملف/صورة لم يعد ضمن existing_files/existing_images
+        // عندما يُرسل الحقل.
+        $toRemove = $validated['remove_media'] ?? [];
+        if ($request->has('existing_files')) {
+            $keep = $this->mediaService->normalizeList($validated['existing_files'] ?? []);
+            $toRemove = array_merge($toRemove, array_diff($this->mediaService->rawList($project, 'files'), $keep));
+        }
+        if ($request->has('existing_images')) {
+            $keep = $this->mediaService->normalizeList($validated['existing_images'] ?? []);
+            $toRemove = array_merge($toRemove, array_diff($this->mediaService->rawList($project, 'images'), $keep));
         }
 
-        // إضافة الملفات الجديدة
-        if ($request->hasFile('files')) {
-            foreach ($request->file('files') as $file) {
-                $allFiles[] = $file->store('projects/files', 'public');
+        $this->mediaService->apply(
+            $project,
+            ProjectMediaService::uploadsFrom($request, 'files', 'images', 'media'),
+            $toRemove
+        );
+
+        $rawThumbnail = $project->getAttributes()['thumbnail'] ?? null;
+        if ($request->boolean('remove_thumbnail') && !$request->hasFile('thumbnail') && $rawThumbnail) {
+            // إزالة الغلاف من المعرض أيضاً، ثم تركه فارغاً كما طلب المستخدم
+            $this->mediaService->apply($project, [], [$rawThumbnail]);
+            if (str_starts_with($rawThumbnail, 'projects/thumbnails/')) {
+                Storage::disk('public')->delete($rawThumbnail);
             }
-        }
-
-        // حذف الملفات القديمة التي لم تعد موجودة
-        if ($project->files) {
-            foreach ($project->files as $oldFile) {
-                if (!in_array($oldFile, $allFiles)) {
-                    Storage::disk('public')->delete($oldFile);
-                }
-            }
-        }
-
-        $project->files = $allFiles;
-        if (!$project->project_document && !empty($allFiles)) {
-            $project->project_document = $allFiles[0];
-        }
-
-        // تحديث الصور - دمج الصور المتبقية مع الجديدة
-        $allImages = [];
-
-        // إضافة الصور المتبقية
-        if ($request->has('existing_images') && is_array($request->existing_images)) {
-            $allImages = array_merge($allImages, $request->existing_images);
-        }
-
-        // إضافة الصور الجديدة
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $image) {
-                $allImages[] = $image->store('projects/images', 'public');
-            }
-        }
-
-        // حذف الصور القديمة التي لم تعد موجودة
-        if ($project->images) {
-            foreach ($project->images as $oldImage) {
-                if (!in_array($oldImage, $allImages)) {
-                    Storage::disk('public')->delete($oldImage);
-                }
-            }
-        }
-
-        $project->images = $allImages;
-        if (!$project->thumbnail && !empty($allImages)) {
-            $project->thumbnail = $allImages[0];
-        }
-
-        if ($request->boolean('remove_thumbnail') && !$request->hasFile('thumbnail') && $project->thumbnail) {
-            Storage::disk('public')->delete($project->thumbnail);
             $project->thumbnail = null;
-            // إزالة thumbnail من قائمة الصور
-            $project->images = array_values(array_diff($project->images, [$project->thumbnail]));
-        }
-
-        if ($request->boolean('remove_project_document') && !$request->hasFile('project_document') && $project->project_document) {
-            Storage::disk('public')->delete($project->project_document);
-            $project->project_document = null;
         }
 
         if ($request->hasFile('thumbnail')) {
-            if ($project->thumbnail) {
-                Storage::disk('public')->delete($project->thumbnail);
-                // إزالة الـ thumbnail القديم من قائمة الصور
-                $project->images = array_values(array_diff($project->images, [$project->thumbnail]));
+            $this->mediaService->replaceThumbnail($project, $request->file('thumbnail'));
+        }
+
+        $rawDocument = $project->getAttributes()['project_document'] ?? null;
+        if ($request->boolean('remove_project_document') && !$request->hasFile('project_document') && $rawDocument) {
+            if (str_starts_with($rawDocument, 'projects/documents/')) {
+                Storage::disk('public')->delete($rawDocument);
             }
-            $project->thumbnail = $request->file('thumbnail')->store('projects/thumbnails', 'public');
-            // إضافة thumbnail الجديد إلى قائمة الصور
-            if (!in_array($project->thumbnail, $project->images)) {
-                $project->images[] = $project->thumbnail;
-            }
+            $project->project_document = null;
         }
 
         if ($request->hasFile('project_document')) {
-            if ($project->project_document) {
-                Storage::disk('public')->delete($project->project_document);
+            if ($rawDocument && str_starts_with($rawDocument, 'projects/documents/')) {
+                Storage::disk('public')->delete($rawDocument);
             }
             $project->project_document = $request->file('project_document')->store('projects/documents', 'public');
+        } elseif (!$request->boolean('remove_project_document')) {
+            $this->mediaService->fillDocumentFallback($project);
         }
 
         $project->save();

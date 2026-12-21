@@ -1,4 +1,5 @@
 import DashboardLayout from '@/Layouts/DashboardLayout';
+import ProjectVideoGallery from '@/Components/Projects/ProjectVideoGallery';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { FaArrowRight, FaCheckCircle, FaTimesCircle, FaTrash, FaUser, FaSchool, FaChalkboardTeacher, FaEye, FaHeart, FaStar, FaFileAlt, FaCalendar, FaStar as FaStarIcon, FaRobot, FaSpinner, FaThumbsUp, FaExclamationTriangle } from 'react-icons/fa';
@@ -261,6 +262,8 @@ export default function AdminProjectShow({ project }) {
                                     </div>
                                 </div>
                             )}
+
+                            <ProjectVideoGallery project={project} className="mb-6" />
 
                             {project.files && project.files.length > 0 && (
                                 <div>

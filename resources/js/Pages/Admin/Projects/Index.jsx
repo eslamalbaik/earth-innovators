@@ -1,6 +1,8 @@
 import DashboardLayout from '@/Layouts/DashboardLayout';
 import AgentAttribution from '@/Components/Innovation/AgentAttribution';
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import ProjectMediaUploader from '@/Components/Projects/ProjectMediaUploader';
+import { firstMediaError, getProjectMediaList } from '@/utils/projectMedia';
 import { useState, useCallback, useMemo } from 'react';
 import { useConfirmDialog } from '@/Contexts/ConfirmContext';
 import { useTranslation } from '@/i18n';
@@ -35,11 +37,16 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
     const [isGenerating, setIsGenerating] = useState(false);
     const [aiImagePreview, setAiImagePreview] = useState(null);
 
+    // الصور والفيديوهات الحالية للمشروع في نافذة التعديل
+    const [editExistingMedia, setEditExistingMedia] = useState([]);
+
     // PERFORMANCE: Optimistic UI state for instant feedback
     const [optimisticProjects, setOptimisticProjects] = useState(null);
     const [deletingIds, setDeletingIds] = useState(new Set());
 
-    const { data: editData, setData: setEditData, put: updateProject, processing: editProcessing, errors: editErrors, reset: resetEditForm } = useForm({
+    // رفع الملفات يتطلب POST مع _method=put (PHP لا يملأ $_FILES في PUT)
+    const { data: editData, setData: setEditData, post: updateProject, processing: editProcessing, errors: editErrors, reset: resetEditForm } = useForm({
+        _method: 'put',
         title: '',
         title_ar: '',
         description: '',
@@ -49,8 +56,8 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
         school_id: '',
         for_all_schools: false,
         status: 'pending',
-        files: [],
-        images: [],
+        media: [],
+        remove_media: [],
     });
 
     const { data: createData, setData: setCreateData, post: createProject, processing: createProcessing, errors: createErrors, reset: resetCreateForm } = useForm({
@@ -65,6 +72,7 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
         status: 'pending',
         files: [],
         images: [],
+        media: [],
         is_ai_generated: false,
     });
 
@@ -106,9 +114,11 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
                     school_id: project.school_id || '',
                     for_all_schools: !project.school_id,
                     status: project.status || 'pending',
-                    files: project.files || [],
-                    images: project.images || [],
+                    _method: 'put',
+                    media: [],
+                    remove_media: [],
                 });
+                setEditExistingMedia(getProjectMediaList(project));
                 setShowEditModal(true);
                 setIsLoadingProject(false);
                 return;
@@ -127,9 +137,11 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
                 school_id: data.project.school_id || '',
                 for_all_schools: !data.project.school_id,
                 status: data.project.status || 'pending',
-                files: data.project.files || [],
-                images: data.project.images || [],
+                _method: 'put',
+                media: [],
+                remove_media: [],
             });
+            setEditExistingMedia(getProjectMediaList(data.project));
             setShowEditModal(true);
         } catch (error) {
             alert(t('adminProjectsIndexPage.alerts.loadProjectError'));
@@ -143,6 +155,7 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
         if (!projectToEdit) return;
 
         updateProject(route('admin.projects.update', projectToEdit.id), {
+            forceFormData: true,
             preserveState: true,
             preserveScroll: true,
             only: ['projects', 'stats'], // PARTIAL RELOAD: Only refresh projects and stats
@@ -194,6 +207,7 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
     const handleCreateSubmit = useCallback((e) => {
         e.preventDefault();
         createProject(route('admin.projects.store'), {
+            forceFormData: true,
             preserveState: true,
             preserveScroll: true,
             only: ['projects', 'stats'], // PARTIAL RELOAD
@@ -714,6 +728,18 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
 
                             </div>
 
+                            {/* صور وفيديوهات المشروع */}
+                            <ProjectMediaUploader
+                                files={editData.media}
+                                onChange={(media) => setEditData('media', media)}
+                                existing={editExistingMedia}
+                                onRemoveExisting={(item) => {
+                                    setEditExistingMedia((prev) => prev.filter((media) => media !== item));
+                                    setEditData('remove_media', [...(editData.remove_media || []), item]);
+                                }}
+                                error={firstMediaError(editErrors)}
+                            />
+
                             {/* Actions */}
                             <div className="flex items-center gap-4 pt-6 border-t border-gray-200">
                                 <button
@@ -1003,6 +1029,20 @@ export default function AdminProjectsIndex({ projects, stats, filters, users, sc
                                 </div>
 
                             </div>
+
+                            {/* صور وفيديوهات المشروع (يدوياً أو بعد التوليد بالذكاء الاصطناعي) */}
+                            <ProjectMediaUploader
+                                files={createData.media}
+                                onChange={(media) => setCreateData('media', media)}
+                                existing={createData.images || []}
+                                onRemoveExisting={(item) => {
+                                    setCreateData('images', (createData.images || []).filter((image) => image !== item));
+                                    if (item === aiImagePreview) {
+                                        setAiImagePreview(null);
+                                    }
+                                }}
+                                error={firstMediaError(createErrors)}
+                            />
 
                             {/* Actions */}
                             <div className="flex items-center gap-4 pt-6 border-t border-gray-200">

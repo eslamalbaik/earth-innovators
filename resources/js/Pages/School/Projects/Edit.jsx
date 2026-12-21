@@ -13,6 +13,8 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
 import { useToast } from '@/Contexts/ToastContext';
 import { useBackIcon, useTranslation } from '@/i18n';
+import ProjectMediaUploader from '@/Components/Projects/ProjectMediaUploader';
+import { firstMediaError, getProjectDocumentFiles, getProjectMediaList } from '@/utils/projectMedia';
 import { getProjectFileUrl, getProjectImageUrl } from '@/utils/imageUtils';
 
 const FILE_MAX_SIZE = 10 * 1024 * 1024;
@@ -40,12 +42,11 @@ export default function EditSchoolProject({ auth, project }) {
     const [existingThumbnail, setExistingThumbnail] = useState(project?.thumbnail || null);
     const [existingProjectDocument, setExistingProjectDocument] = useState(project?.project_document || null);
     const [fileList, setFileList] = useState([]);
-    const [imageList, setImageList] = useState([]);
-    const [existingFiles, setExistingFiles] = useState(project?.files || []);
-    const [existingImages, setExistingImages] = useState(project?.images || []);
+    // المستندات فقط؛ الصور والفيديوهات تُدار في قسم الوسائط
+    const [existingFiles, setExistingFiles] = useState(() => getProjectDocumentFiles(project?.files));
+    const [existingMedia, setExistingMedia] = useState(() => getProjectMediaList(project));
     const [dragActive, setDragActive] = useState(false);
     const fileInputRef = useRef(null);
-    const imageInputRef = useRef(null);
     const thumbnailInputRef = useRef(null);
     const projectDocumentInputRef = useRef(null);
 
@@ -60,10 +61,9 @@ export default function EditSchoolProject({ auth, project }) {
         remove_thumbnail: false,
         remove_project_document: false,
         files: [],
-        images: [],
+        media: [],
+        remove_media: [],
         report: project?.report || '',
-        existing_files: project?.files || [],
-        existing_images: project?.images || [],
     });
 
     const validateFiles = (files) => Array.from(files).filter((file) => {
@@ -147,27 +147,6 @@ export default function EditSchoolProject({ auth, project }) {
         setData('files', [...data.files, ...validFiles]);
     };
 
-    const handleImages = (files) => {
-        const validImages = validateImages(files);
-
-        if (validImages.length === 0) {
-            return;
-        }
-
-        setImageList((previous) => [
-            ...previous,
-            ...validImages.map((file) => ({
-                file,
-                id: Date.now() + Math.random(),
-                name: file.name,
-                size: file.size,
-                preview: URL.createObjectURL(file),
-            })),
-        ]);
-
-        setData('images', [...data.images, ...validImages]);
-    };
-
     const removeFile = (id) => {
         setFileList((previous) => {
             const nextList = previous.filter((item) => item.id !== id);
@@ -176,34 +155,17 @@ export default function EditSchoolProject({ auth, project }) {
         });
     };
 
-    const removeImage = (id) => {
-        setImageList((previous) => {
-            const imageItem = previous.find((item) => item.id === id);
-
-            if (imageItem?.preview) {
-                URL.revokeObjectURL(imageItem.preview);
-            }
-
-            const nextList = previous.filter((item) => item.id !== id);
-            setData('images', nextList.map((item) => item.file));
-            return nextList;
-        });
-    };
-
     const removeExistingFile = (index) => {
-        setExistingFiles((previous) => {
-            const nextFiles = previous.filter((_, itemIndex) => itemIndex !== index);
-            setData('existing_files', nextFiles);
-            return nextFiles;
-        });
+        const removed = existingFiles[index];
+        setExistingFiles((previous) => previous.filter((_, itemIndex) => itemIndex !== index));
+        if (removed) {
+            setData('remove_media', [...(data.remove_media || []), removed]);
+        }
     };
 
-    const removeExistingImage = (index) => {
-        setExistingImages((previous) => {
-            const nextImages = previous.filter((_, itemIndex) => itemIndex !== index);
-            setData('existing_images', nextImages);
-            return nextImages;
-        });
+    const removeExistingMedia = (item) => {
+        setExistingMedia((previous) => previous.filter((media) => media !== item));
+        setData('remove_media', [...(data.remove_media || []), item]);
     };
 
     const handleSubmit = (event) => {
@@ -216,7 +178,9 @@ export default function EditSchoolProject({ auth, project }) {
 
         const formData = new FormData();
         formData.append('title', data.title || '');
+        formData.append('title_ar', data.title_ar || '');
         formData.append('description', data.description || '');
+        formData.append('description_ar', data.description_ar || '');
         formData.append('category', data.category || 'other');
 
         if (data.report) {
@@ -234,12 +198,8 @@ export default function EditSchoolProject({ auth, project }) {
         formData.append('remove_thumbnail', data.remove_thumbnail ? '1' : '0');
         formData.append('remove_project_document', data.remove_project_document ? '1' : '0');
 
-        existingFiles.forEach((file, index) => {
-            formData.append(`existing_files[${index}]`, file);
-        });
-
-        existingImages.forEach((image, index) => {
-            formData.append(`existing_images[${index}]`, image);
+        (data.remove_media || []).forEach((item) => {
+            formData.append('remove_media[]', item);
         });
 
         data.files.forEach((file) => {
@@ -248,9 +208,9 @@ export default function EditSchoolProject({ auth, project }) {
             }
         });
 
-        data.images.forEach((image) => {
-            if (image instanceof File) {
-                formData.append('images[]', image);
+        (data.media || []).forEach((file) => {
+            if (file instanceof File) {
+                formData.append('media[]', file);
             }
         });
 
@@ -469,95 +429,14 @@ export default function EditSchoolProject({ auth, project }) {
                             <InputError message={errors.project_document} className="mt-2" />
                         </div>
 
-                        {existingImages.length > 0 && (
-                            <div>
-                                <InputLabel value={t('schoolProjectEditPage.form.existingImagesLabel')} />
-                                <div className="mt-2 grid grid-cols-2 gap-4 md:grid-cols-4">
-                                    {existingImages.map((image, index) => (
-                                        <div key={`${image}-${index}`} className="relative">
-                                            <img
-                                                src={getProjectImageUrl(image)}
-                                                alt={t('schoolProjectEditPage.imageAlt', { number: index + 1 })}
-                                                className="h-32 w-full rounded-lg object-cover"
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => removeExistingImage(index)}
-                                                className="absolute left-2 top-2 rounded-full bg-red-500 p-1 text-white hover:bg-red-600"
-                                            >
-                                                <FaTrash className="text-xs" />
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        <div>
-                            <InputLabel value={t('schoolProjectEditPage.form.newImagesLabel')} />
-                            <div
-                                className={`mt-2 rounded-lg border-2 border-dashed p-6 text-center transition ${
-                                    dragActive ? 'border-[#A3C042] bg-green-50' : 'border-gray-300'
-                                }`}
-                                onDragEnter={(event) => {
-                                    event.preventDefault();
-                                    setDragActive(true);
-                                }}
-                                onDragLeave={(event) => {
-                                    event.preventDefault();
-                                    setDragActive(false);
-                                }}
-                                onDragOver={(event) => event.preventDefault()}
-                                onDrop={(event) => {
-                                    event.preventDefault();
-                                    setDragActive(false);
-                                    handleImages(event.dataTransfer.files);
-                                }}
-                            >
-                                <FaCloudUploadAlt className="mx-auto mb-2 text-4xl text-gray-400" />
-                                <p className="mb-2 text-gray-600">{t('schoolProjectEditPage.placeholders.imageDropzone')}</p>
-                                <button
-                                    type="button"
-                                    onClick={() => imageInputRef.current?.click()}
-                                    className="font-medium text-[#A3C042] hover:text-legacy-blue"
-                                >
-                                    {t('schoolProjectEditPage.actions.chooseImages')}
-                                </button>
-                                <input
-                                    ref={imageInputRef}
-                                    type="file"
-                                    multiple
-                                    accept="image/*"
-                                    onChange={(event) => {
-                                        if (event.target.files) {
-                                            handleImages(event.target.files);
-                                        }
-                                    }}
-                                    className="hidden"
-                                />
-                            </div>
-
-                            {imageList.length > 0 && (
-                                <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
-                                    {imageList.map((item) => (
-                                        <div key={item.id} className="relative">
-                                            <img
-                                                src={item.preview}
-                                                alt={item.name}
-                                                className="h-32 w-full rounded-lg object-cover"
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => removeImage(item.id)}
-                                                className="absolute left-2 top-2 rounded-full bg-red-500 p-1 text-white hover:bg-red-600"
-                                            >
-                                                <FaTrash className="text-xs" />
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
+                        {/* صور وفيديوهات المشروع */}
+                        <ProjectMediaUploader
+                            files={data.media}
+                            onChange={(media) => setData('media', media)}
+                            existing={existingMedia}
+                            onRemoveExisting={removeExistingMedia}
+                            error={firstMediaError(errors)}
+                        />
 
                         {existingFiles.length > 0 && (
                             <div>

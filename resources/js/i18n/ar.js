@@ -1,4 +1,22 @@
 export const ar = {
+    "projectMedia": {
+        "title": "صور وفيديوهات المشروع",
+        "dropHere": "اسحب الصور أو مقاطع الفيديو وأفلتها هنا",
+        "choose": "اختر صوراً أو فيديو",
+        "hint": "صور حتى {imageMb} ميجابايت، وفيديو حتى {videoMb} ميجابايت (MP4, WEBM, MOV)",
+        "existing": "الوسائط الحالية — اضغط ✕ للحذف",
+        "newItems": "وسائط جديدة سيتم رفعها",
+        "image": "صورة",
+        "video": "فيديو",
+        "videosTitle": "فيديوهات المشروع ({count})",
+        "errors": {
+            "typeNotSupported": "نوع الملف {name} غير مدعوم. المسموح: صور أو فيديو فقط",
+            "imageTooLarge": "الصورة {name} أكبر من {maxMb} ميجابايت",
+            "videoTooLarge": "الفيديو {name} أكبر من {maxMb} ميجابايت",
+            "maxFiles": "يمكن رفع {max} ملفاً كحد أقصى في المرة الواحدة",
+            "totalTooLarge": "الحجم الإجمالي للوسائط الجديدة يتجاوز {maxMb} ميجابايت. احفظ أولاً ثم أضف الباقي من صفحة التعديل"
+        }
+    },
     "innovationIndex": {
         "names": {
             "skills": "المهارات",
@@ -965,7 +983,8 @@ export const ar = {
         "currentLevel": "المستوى الحالي"
     },
     "footer": {
-        "copyright": "جميع الحقوق محفوظة لإرث المبتكرين",
+        "copyright": "جميع الحقوق محفوظة © {year} لمؤسسة أوج للنشر والثقافة والفنون (AWJ Culture & Arts Publishing).",
+        "copyrightNotice": "ويُمنع نسخ أو إعادة نشر أو توزيع أو استغلال أي جزء من المحتوى، كلياً أو جزئياً، دون الحصول على موافقة خطية مسبقة من المؤسسة، مع مراعاة حقوق الملكية الفكرية للمؤلفين وأصحاب الحقوق.",
         "privacy": "سياسة الخصوصية",
         "terms": "الشروط والأحكام",
         "aiEthics": "سياسة أخلاقيات الذكاء الاصطناعي",
@@ -7431,7 +7450,7 @@ export const ar = {
         "authLoginFirst": "يرجى تسجيل الدخول أولًا.",
         "activeSubscriptionExists": "لديك اشتراك نشط بالفعل. يرجى إلغاء الاشتراك الحالي أولًا.",
         "packagePaymentRequestFailed": "تعذر إنشاء طلب الدفع.",
-        "packagePaymentUnauthorized": "رفضت Ziina طلب الدفع. تحقق من مفتاح API وأنه تابع لنفس بيئة الاختبار أو التشغيل الفعلي المحددة.",
+        "packagePaymentUnauthorized": "رفضت Ziina مفتاح الربط (401). على مدير المنصة إنشاء مفتاح API جديد من لوحة Ziina بصلاحية إنشاء طلبات الدفع، وحفظه في إعدادات بوابات الدفع.",
         "packageGatewayNotConfigured": "بوابة دفع Ziina غير مهيأة. أضف مفتاح API من صفحة بوابات الدفع.",
         "packageGatewayDisabled": "بوابة دفع Ziina غير مفعلة. فعّلها من صفحة بوابات الدفع.",
         "packagePaymentLinkMissing": "لم يتم الحصول على رابط الدفع.",

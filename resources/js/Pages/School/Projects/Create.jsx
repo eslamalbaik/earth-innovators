@@ -8,6 +8,8 @@ import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
 import PrimaryButton from '@/Components/PrimaryButton';
 import { useTranslation } from '@/i18n';
+import ProjectMediaUploader from '@/Components/Projects/ProjectMediaUploader';
+import { firstMediaError } from '@/utils/projectMedia';
 
 export default function CreateSchoolProject({ auth }) {
     const { t, language } = useTranslation();
@@ -24,6 +26,7 @@ export default function CreateSchoolProject({ auth }) {
         project_document: null,
         files: [],
         images: [],
+        media: [],
         report: '',
     });
 
@@ -530,6 +533,13 @@ export default function CreateSchoolProject({ auth }) {
                             {projectDocumentFile && <p className="mt-1 text-sm text-gray-700">{projectDocumentFile.name}</p>}
                             <InputError message={errors.project_document} className="mt-2" />
                         </div>
+
+                        {/* صور وفيديوهات المشروع */}
+                        <ProjectMediaUploader
+                            files={data.media}
+                            onChange={(media) => setData('media', media)}
+                            error={firstMediaError(errors)}
+                        />
 
                         {/* رفع الملفات */}
                         <div>

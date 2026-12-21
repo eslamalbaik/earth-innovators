@@ -1,4 +1,22 @@
 export const en = {
+    "projectMedia": {
+        "title": "Project images & videos",
+        "dropHere": "Drag and drop images or videos here",
+        "choose": "Choose images or videos",
+        "hint": "Images up to {imageMb} MB, videos up to {videoMb} MB (MP4, WEBM, MOV)",
+        "existing": "Current media — press ✕ to remove",
+        "newItems": "New media to upload",
+        "image": "Image",
+        "video": "Video",
+        "videosTitle": "Project videos ({count})",
+        "errors": {
+            "typeNotSupported": "File type of {name} is not supported. Only images or videos are allowed",
+            "imageTooLarge": "Image {name} is larger than {maxMb} MB",
+            "videoTooLarge": "Video {name} is larger than {maxMb} MB",
+            "maxFiles": "You can upload up to {max} files at a time",
+            "totalTooLarge": "Total size of new media exceeds {maxMb} MB. Save first, then add the rest from the edit page"
+        }
+    },
     "innovationIndex": {
         "names": {
             "skills": "Skills",
@@ -965,7 +983,8 @@ export const en = {
         "currentLevel": "Current level"
     },
     "footer": {
-        "copyright": "All Rights Reserved - Innovators Legacy",
+        "copyright": "All rights reserved © {year} AWJ Culture & Arts Publishing.",
+        "copyrightNotice": "No part of this content may be copied, republished, distributed or exploited, in whole or in part, without the prior written consent of the Foundation, with due regard to the intellectual property rights of authors and rights holders.",
         "privacy": "Privacy Policy",
         "terms": "Terms & Conditions",
         "aiEthics": "AI Ethics Policy",
@@ -7340,7 +7359,7 @@ export const en = {
         "authLoginFirst": "Please log in first.",
         "activeSubscriptionExists": "You already have an active subscription. Please cancel it before subscribing again.",
         "packagePaymentRequestFailed": "Unable to create the payment request.",
-        "packagePaymentUnauthorized": "Ziina rejected the payment request. Please verify the API key and whether it belongs to the selected test/live environment.",
+        "packagePaymentUnauthorized": "Ziina rejected the API key (401). The platform admin needs to create a new Ziina API key with permission to create payment intents and save it in the payment gateway settings.",
         "packageGatewayNotConfigured": "Ziina payment gateway is not configured. Please add the API key in Payment Gateways.",
         "packageGatewayDisabled": "Ziina payment gateway is disabled. Please enable it from Payment Gateways.",
         "packagePaymentLinkMissing": "The payment link could not be generated.",
