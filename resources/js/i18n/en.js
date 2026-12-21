@@ -7359,7 +7359,7 @@ export const en = {
         "authLoginFirst": "Please log in first.",
         "activeSubscriptionExists": "You already have an active subscription. Please cancel it before subscribing again.",
         "packagePaymentRequestFailed": "Unable to create the payment request.",
-        "packagePaymentUnauthorized": "Ziina rejected the payment request. Please verify the API key and whether it belongs to the selected test/live environment.",
+        "packagePaymentUnauthorized": "Ziina rejected the API key (401). The platform admin needs to create a new Ziina API key with permission to create payment intents and save it in the payment gateway settings.",
         "packageGatewayNotConfigured": "Ziina payment gateway is not configured. Please add the API key in Payment Gateways.",
         "packageGatewayDisabled": "Ziina payment gateway is disabled. Please enable it from Payment Gateways.",
         "packagePaymentLinkMissing": "The payment link could not be generated.",

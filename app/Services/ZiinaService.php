@@ -70,11 +70,16 @@ class ZiinaService
                 'currency_code' => $data['currency'] ?? 'AED',
                 'success_url' => $data['success_url'],
                 'cancel_url' => $data['cancel_url'],
+                // Ziina لا يملك خادماً منفصلاً للاختبار: وضع الاختبار يُحدَّد بهذا الحقل.
+                // بدونه كان مفتاح "وضع الاختبار" في لوحة الأدمن بلا أي تأثير.
+                'test' => (bool) $this->testMode,
             ];
 
             // Add optional fields
             if (isset($data['description'])) {
                 $payload['description'] = $data['description'];
+                // الحقل الذي يعرضه Ziina للعميل اسمه message
+                $payload['message'] = mb_substr((string) $data['description'], 0, 255);
             }
 
             if (isset($data['metadata'])) {

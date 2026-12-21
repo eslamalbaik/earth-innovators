@@ -281,10 +281,11 @@ class PaymentGatewayController extends Controller
     private function testZiinaConnection(PaymentGatewaySetting $gateway)
     {
         try {
-            $baseUrl = 'https://api-v2.ziina.com/api';
+            // نفس الرابط والمفتاح المنظّف ووضع الاختبار المستخدمة في الدفع الفعلي (ZiinaService)
+            $baseUrl = rtrim($gateway->base_url ?: config('services.ziina.base_url', 'https://api-v2.ziina.com/api'), '/');
 
             $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $gateway->api_key,
+                'Authorization' => 'Bearer ' . $this->normalizeApiKey((string) $gateway->api_key),
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
             ])->post("{$baseUrl}/payment_intent", [
@@ -292,6 +293,7 @@ class PaymentGatewayController extends Controller
                 'currency_code' => 'AED',
                 'success_url' => 'https://example.com/success',
                 'cancel_url' => 'https://example.com/cancel',
+                'test' => (bool) $gateway->is_test_mode,
             ]);
 
             if ($response->successful()) {
@@ -304,7 +306,7 @@ class PaymentGatewayController extends Controller
             if ($response->status() === 401) {
                 return [
                     'success' => false,
-                    'message' => 'فشل الاتصال: مفتاح API غير صحيح',
+                    'message' => 'فشل الاتصال (401): مفتاح API غير صحيح أو منتهي، أو لا يملك صلاحية إنشاء طلبات الدفع (write_payment_intents). أنشئ مفتاحاً جديداً من لوحة Ziina (Settings → Developers) والصقه بدون كلمة Bearer.',
                 ];
             }
 

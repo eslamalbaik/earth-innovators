@@ -7450,7 +7450,7 @@ export const ar = {
         "authLoginFirst": "يرجى تسجيل الدخول أولًا.",
         "activeSubscriptionExists": "لديك اشتراك نشط بالفعل. يرجى إلغاء الاشتراك الحالي أولًا.",
         "packagePaymentRequestFailed": "تعذر إنشاء طلب الدفع.",
-        "packagePaymentUnauthorized": "رفضت Ziina طلب الدفع. تحقق من مفتاح API وأنه تابع لنفس بيئة الاختبار أو التشغيل الفعلي المحددة.",
+        "packagePaymentUnauthorized": "رفضت Ziina مفتاح الربط (401). على مدير المنصة إنشاء مفتاح API جديد من لوحة Ziina بصلاحية إنشاء طلبات الدفع، وحفظه في إعدادات بوابات الدفع.",
         "packageGatewayNotConfigured": "بوابة دفع Ziina غير مهيأة. أضف مفتاح API من صفحة بوابات الدفع.",
         "packageGatewayDisabled": "بوابة دفع Ziina غير مفعلة. فعّلها من صفحة بوابات الدفع.",
         "packagePaymentLinkMissing": "لم يتم الحصول على رابط الدفع.",
