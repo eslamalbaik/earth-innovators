@@ -101,6 +101,21 @@ jobs:
       # 22 open but configured port timing out => the secret is wrong;
       # both timing out => the firewall is dropping this runner.
       # Only lengths are printed, never the secret values. Remove once fixed.
+      # Shows exactly what the "Deploy over SSH" condition sees. DEPLOY_ENABLED
+      # is a plain repository variable (not a secret), so printing it is safe.
+      # The brackets make stray spaces/quotes visible.
+      - name: Show deploy gate
+        env:
+          DEPLOY_ENABLED: ${{ vars.DEPLOY_ENABLED }}
+        run: |
+          echo "DEPLOY_ENABLED=[${DEPLOY_ENABLED}] (length ${#DEPLOY_ENABLED})"
+          if [ "$DEPLOY_ENABLED" = "true" ]; then
+            echo "Deploy over SSH WILL run."
+          else
+            echo "Deploy over SSH will be SKIPPED: set the repository variable DEPLOY_ENABLED to exactly: true"
+            echo "(Settings -> Secrets and variables -> Actions -> Variables tab, not Secrets, not an Environment)"
+          fi
+
       - name: Probe SSH connectivity
         env:
           HOST: ${{ secrets.SSH_HOST }}
