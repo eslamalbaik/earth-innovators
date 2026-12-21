@@ -236,7 +236,7 @@ export default function MainLayout({ children, auth }) {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                         <div className="max-w-3xl text-center md:text-start text-white">
-                            <p className="font-semibold">{t('footer.copyright', { year: new Date().getFullYear() })}</p>
+                            <p className="font-semibold">{t('footer.copyright', { year: 2026 })}</p>
                             <p className="mt-1 text-xs leading-relaxed text-white/90">{t('footer.copyrightNotice')}</p>
                         </div>
 
