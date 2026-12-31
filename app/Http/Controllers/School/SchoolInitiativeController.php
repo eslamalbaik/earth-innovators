@@ -66,6 +66,7 @@ class SchoolInitiativeController extends Controller
             'start_date'       => 'nullable|date',
             'end_date'         => 'nullable|date|after_or_equal:start_date',
             'benefit_details'  => 'nullable|string',
+            'benefit_details_en' => 'nullable|string',
             'is_active'        => 'boolean',
         ]);
     }

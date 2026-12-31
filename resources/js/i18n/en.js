@@ -1026,8 +1026,8 @@ export const en = {
         "switchToArabicShort": "ع"
     },
     "hero": {
-        "title": "Together We Progress and Develop",
-        "subtitle": "Creative Projects in All Fields",
+        "title": "Innovators Legacy — The Community Academy",
+        "subtitle": "From knowledge to innovation, from idea to impact. A platform for creative projects by students, teachers, innovators and gifted talents in the UAE, with Gulf expansion pending payment-acceptance confirmation.",
         "startJourney": "Start Your Journey",
         "goToDashboard": "Go to Dashboard",
         "learn": "All You Need is to Learn",
@@ -1232,15 +1232,17 @@ export const en = {
         "joinDescription": "Participate in building the innovators community.",
         "faq": {
             "title": "Frequently Asked Questions",
-            "subtitle": "Answers to the most important questions about Innovators Legacy platform, projects, challenges, and badges.",
-            "question1": "How can I share my creative project?",
-            "answer1": "You can upload your project through the dashboard. Log in, then click on 'Add New Project' and fill in the required data (title, description, files, images, report). It will be reviewed by teachers or administration before approval.",
-            "question2": "How do I earn badges and points?",
-            "answer2": "You earn badges and points by sharing projects, participating in challenges, achieving top positions, or certain achievements. Each badge has its own requirements for points or achievements.",
-            "question3": "How can I participate in challenges?",
-            "answer3": "Browse the active challenges list, choose the challenge suitable for your age group and area of interest, then submit your project related to the challenge. Submissions must be made before the challenge deadline.",
-            "question4": "What packages are available and how can I subscribe?",
-            "answer4": "We offer various packages for educational institutions and students (monthly, quarterly, yearly). Each package offers different features such as number of allowed projects, number of challenges, ability to get certificates, and more. You can subscribe from the packages page."
+            "subtitle": "Everything you need to know before you start",
+            "question1": "How does the free trial work?",
+            "answer1": "You create your account and start a full 14-day trial. We don't ask for a payment card and there is no auto-renewal: when the trial ends, the subscription ends unless you choose to continue with an annual subscription yourself.",
+            "question2": "Is the platform available outside the UAE?",
+            "answer2": "The platform targets schools in the UAE and the Gulf countries together. Payment acceptance in each Gulf country is confirmed before sales open there, and the available countries will be officially announced at launch.",
+            "question3": "What are the six innovation axes?",
+            "answer3": "Sustainable cities, robotics, artificial intelligence, space, the environment and science. You pick an axis and build your project in it, from idea to achievement.",
+            "question4": "What is the “Legacy Ambassador”?",
+            "answer4": "An AI assistant with eight specialised agents: knowledge, education, innovation, projects, researchers, creators, the future and partnerships. They accompany you as you learn and build your project, within ethics guidelines you agree to when you register.",
+            "question5": "Is the platform fully ready?",
+            "answer5": "The platform is in its beta stage: features keep evolving, and the free trial is the best way to explore them before any financial commitment."
         },
         "testimonials": {
             "title": "Customer Reviews",
@@ -2948,6 +2950,14 @@ export const en = {
         }
     },
     "landingPage": {
+        "freeTrial": {
+            "eyebrow": "Subscription · Pricing & packages",
+            "startFree": "Start for free",
+            "title": "Subscriptions for students, teachers and schools",
+            "description": "A gift from the Innovators Legacy platform: we give schools, students and teachers 14 free days to try the platform and benefit from its educational and innovation services — because every idea deserves a chance.",
+            "cardTitle": "Free trial — 14 days free",
+            "cardDescription": "Join us... start your journey for free and discover our education, innovation and AI services."
+        },
         "membershipCertificate": {
             "title": "🎉 You have been awarded a membership certificate!",
             "viewCertificate": "View certificate"

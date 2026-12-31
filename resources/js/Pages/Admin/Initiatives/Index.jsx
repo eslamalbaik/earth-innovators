@@ -51,8 +51,11 @@ export default function AdminInitiativesIndex({ auth, initiatives }) {
                         <div key={i.id} className="bg-white border border-gray-100 rounded-2xl p-4">
                             <div className="flex items-start justify-between gap-2">
                                 <div>
-                                    <h3 className="font-bold text-gray-900">{isAr ? i.title_ar : i.title_en}</h3>
-                                    <p className="text-sm text-gray-600 mt-1">{isAr ? i.description_ar : i.description_en}</p>
+                                    <h3 className="font-bold text-gray-900">{(!isAr && i.title_en) || i.title_ar}</h3>
+                                    <p className="text-sm text-gray-600 mt-1">{(!isAr && i.description_en) || i.description_ar}</p>
+                                    {((!isAr && i.benefit_details_en) || i.benefit_details) && (
+                                        <p className="text-sm text-emerald-700 mt-1">{(!isAr && i.benefit_details_en) || i.benefit_details}</p>
+                                    )}
                                     {(i.start_date || i.end_date) && (
                                         <div className="flex items-center gap-1 text-xs text-gray-400 mt-2">
                                             <FaCalendar /> {i.start_date || '—'} → {i.end_date || '—'}

@@ -18,6 +18,7 @@ import WhatCanYouMakeSection from '@/Components/Sections/WhatCanYouMakeSection';
 import InnovatorJourneySection from '@/Components/Sections/InnovatorJourneySection';
 import InnovationAxesSection from '@/Components/Sections/InnovationAxesSection';
 import FeaturedProjectsSection from '@/Components/Sections/FeaturedProjectsSection';
+import FreeTrialSection from '@/Components/Sections/FreeTrialSection';
 
 export default function Landing({
     auth,
@@ -105,7 +106,7 @@ export default function Landing({
 
     return (
         <div dir={dir} className="min-h-screen bg-gray-50">
-            <Head title={t('header.appName') + ' - ' + t('hero.subtitle')} />
+            <Head title={t('hero.title')} />
 
             {/* Mobile View */}
             <div className="block md:hidden">
@@ -201,7 +202,7 @@ export default function Landing({
 
                         {/* Innovation Axes Section */}
                         <div className="bg-white rounded-2xl border border-gray-100 p-4">
-                            <InnovationAxesSection />
+                            <InnovationAxesSection isAuthed={isAuthed} />
                         </div>
 
                         {/* Featured Projects */}
@@ -223,6 +224,11 @@ export default function Landing({
                             />
                         </div>
 
+
+                        {/* Free Trial / Subscriptions Section */}
+                        <div className="bg-sky-50/60 rounded-2xl border border-gray-100 p-4">
+                            <FreeTrialSection isAuthed={isAuthed} compact={true} />
+                        </div>
 
                         {/* FAQ Section */}
                         <div className="bg-gradient-to-br from-[#A3C042]/10 to-[#8CA635]/10 rounded-2xl border border-gray-100 p-4 md:p-6">
@@ -425,7 +431,7 @@ export default function Landing({
 
                         {/* Innovation Axes Section */}
                         <section className="relative overflow-hidden rounded-3xl border border-gray-100 bg-white p-8 shadow-sm">
-                            <InnovationAxesSection />
+                            <InnovationAxesSection isAuthed={isAuthed} />
                         </section>
 
                         {/* Featured Projects */}
@@ -443,6 +449,19 @@ export default function Landing({
                                 subtitle={t('sections.testimonials.subtitle') || 'Real experiences from our students, teachers and innovators'}
                                 testimonials={testimonials}
                                 compact={false}
+                            />
+                        </section>
+
+                        {/* Free Trial / Subscriptions Section */}
+                        <section className="relative overflow-hidden rounded-3xl border border-gray-100 bg-sky-50/60 p-8 shadow-sm md:p-10">
+                            <FreeTrialSection isAuthed={isAuthed} />
+                        </section>
+
+                        {/* FAQ Section */}
+                        <section className="relative overflow-hidden rounded-3xl border border-gray-100 bg-white p-8 shadow-sm">
+                            <FAQSection
+                                title={t('sections.faq.title')}
+                                subtitle={t('sections.faq.subtitle')}
                             />
                         </section>
 

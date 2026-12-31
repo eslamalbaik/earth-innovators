@@ -15,7 +15,7 @@ class Initiative extends Model
 {
     protected $fillable = [
         'school_id', 'title_ar', 'title_en', 'description_ar', 'description_en',
-        'image', 'audience', 'start_date', 'end_date', 'benefit_details',
+        'image', 'audience', 'start_date', 'end_date', 'benefit_details', 'benefit_details_en',
         'is_active', 'created_by',
     ];
 
