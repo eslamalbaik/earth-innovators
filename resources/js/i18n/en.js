@@ -1026,6 +1026,7 @@ export const en = {
         "switchToArabicShort": "ع"
     },
     "hero": {
+        "pageTitle": "The Community Academy",
         "title": "Innovators Legacy — The Community Academy",
         "subtitle": "From knowledge to innovation, from idea to impact. A platform for creative projects by students, teachers, innovators and gifted talents in the UAE, with Gulf expansion pending payment-acceptance confirmation.",
         "startJourney": "Start Your Journey",

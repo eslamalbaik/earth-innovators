@@ -106,7 +106,7 @@ export default function Landing({
 
     return (
         <div dir={dir} className="min-h-screen bg-gray-50">
-            <Head title={t('hero.title')} />
+            <Head title={t('hero.pageTitle')} />
 
             {/* Mobile View */}
             <div className="block md:hidden">
