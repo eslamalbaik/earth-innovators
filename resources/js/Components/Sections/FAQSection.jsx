@@ -28,6 +28,10 @@ export default function FAQSection({
         {
             question: t('sections.faq.question4'),
             answer: t('sections.faq.answer4')
+        },
+        {
+            question: t('sections.faq.question5'),
+            answer: t('sections.faq.answer5')
         }
     ], [t]);
 

@@ -22,6 +22,7 @@ import { useToast } from '@/Contexts/ToastContext';
 import { useFlashNotifications } from '@/Hooks/useFlashNotifications';
 import { toHijriDate } from '@/utils/dateUtils';
 import { useTranslation } from '@/i18n';
+import FreeTrialSection from '@/Components/Sections/FreeTrialSection';
 
 export default function PackagesIndex({ auth, packages = [], userPackage = null, trialStatus = null, membershipSummary = null }) {
     const isStudent = auth?.user?.role === 'student';
@@ -118,6 +119,13 @@ export default function PackagesIndex({ auth, packages = [], userPackage = null,
                         {t('packagesIndexPage.subtitle')}
                     </p>
                 </div>
+
+                {/* Free trial offer — only for visitors with no subscription yet */}
+                {!userPackage && !trialStatus?.is_active && !isSchoolManaged && (
+                    <div className={`rounded-3xl border border-gray-100 bg-sky-50/60 ${isDesktop ? 'p-8' : 'p-4'}`}>
+                        <FreeTrialSection isAuthed={!!auth?.user} compact={!isDesktop} />
+                    </div>
+                )}
 
                 {/* School-managed alert */}
                 {isSchoolManaged && (
